@@ -13,7 +13,7 @@ modified: 2026-10-25
 - 작업 대상 경로의 `raw/`, `wiki/`, `schema/`, `rules/`는 저장소 루트를 기준으로 해석한다.
 - `raw/`를 가리키는 `sources[].resource`의 상대경로는 해당 문서 위치를 기준으로 해석한다.
 - `/`로 시작하는 OKF 경로는 bundle 루트인 `wiki/`를 기준으로 해석한다.
-- 새 링크의 작성 형식은 [Markdown 링크 규칙](markdown-link-rules.md)을 따른다.
+- 새 링크의 작성 형식은 [Markdown 링크 규칙](doc-markdown-link-rules.md)을 따른다.
 - 저장소 루트를 명시한 지침 및 `.github/` 템플릿 경로는 저장소 루트를 기준으로 해석한다.
 
 ## 폴더
