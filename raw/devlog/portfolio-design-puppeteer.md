@@ -22,8 +22,6 @@ created: 2026-11-29
 modified: 2026-11-29
 ---
 
-# Puppeteer PDF 생성 설계
-
 ## 구현 목적
 
 포트폴리오 사이트의 콘텐츠를 내려받을 수 있는 PDF로 제공해야 했다.
@@ -262,4 +260,3 @@ await page.evaluate((prodUrl) => {
 ```
 
 브라우저 안에서는 Node의 `process.env`를 읽을 수 없으므로 사이트 주소를 인자로 전달한다.
-
