@@ -1,0 +1,6 @@
+# Explorer 패키지의 스크롤 기능을 목록 내부로 제한
+# 주소창을 통해 문서 링크 이동 시 본문 일부를 건너뛰어 자동 스크롤되는 문제를 수정한다.
+# 본문의 #id 이동 처리는 유지하며, 의존성 재설치 후에도 패치를 적용한다.
+# pnpm-lock.yaml의 패치 경로와 해시는 pnpm patch-commit이 기록한다.
+patchedDependencies:
+  "@quartz-community/explorer@1.0.0": patches/@quartz-community__explorer@1.0.0.patch
