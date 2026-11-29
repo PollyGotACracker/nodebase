@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@quartz-community/explorer@1.0.0':
+    hash: 696af001cbc2f4689884f2a4e8c6224fe2b0aa8e2c89989ce1c863ea7b7cae59
+    path: patches/@quartz-community__explorer@1.0.0.patch
+
 importers:
 
   .:
@@ -76,7 +81,7 @@ importers:
         version: 1.0.0(unified@11.0.5)(vfile@6.0.3)
       '@quartz-community/explorer':
         specifier: ^1.0.0
-        version: 1.0.0(github-slugger@2.0.0)(hast-util-to-jsx-runtime@2.3.6)(preact@10.29.8)(unified@11.0.5)(vfile@6.0.3)
+        version: 1.0.0(patch_hash=696af001cbc2f4689884f2a4e8c6224fe2b0aa8e2c89989ce1c863ea7b7cae59)(github-slugger@2.0.0)(hast-util-to-jsx-runtime@2.3.6)(preact@10.29.8)(unified@11.0.5)(vfile@6.0.3)
       '@quartz-community/favicon':
         specifier: ^1.0.0
         version: 1.0.0(sharp@0.35.5(@types/node@26.6.5))(unified@11.0.5)(vfile@6.0.3)
@@ -3030,7 +3035,7 @@ snapshots:
       - unified
       - vfile
 
-  '@quartz-community/explorer@1.0.0(github-slugger@2.0.0)(hast-util-to-jsx-runtime@2.3.6)(preact@10.29.8)(unified@11.0.5)(vfile@6.0.3)':
+  '@quartz-community/explorer@1.0.0(patch_hash=696af001cbc2f4689884f2a4e8c6224fe2b0aa8e2c89989ce1c863ea7b7cae59)(github-slugger@2.0.0)(hast-util-to-jsx-runtime@2.3.6)(preact@10.29.8)(unified@11.0.5)(vfile@6.0.3)':
     dependencies:
       '@quartz-community/types': 1.0.0(unified@11.0.5)(vfile@6.0.3)
       '@quartz-community/utils': 1.0.1(github-slugger@2.0.0)(hast-util-to-jsx-runtime@2.3.6)(preact@10.29.8)(unified@11.0.5)(vfile@6.0.3)
