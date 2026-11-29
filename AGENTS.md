@@ -31,11 +31,11 @@ modified: 2026-11-27
 | **규칙명**         | **경로**                            | **적용 시점**                          |
 | ------------------ | ----------------------------------- | -------------------------------------- |
 | 폴더 구조          | `rules/directory-structure.md`      | 문서 생성, 파일 이동, 관련 작업 제안   |
-| Frontmatter 규격   | `rules/doc-frontmatter-standard.md` | 문서 작성, 관련 작업 제안              |
-| 문서 작업 규칙     | `rules/doc-implement-rules.md`      | 문서 작성, 관련 작업 제안              |
-| Markdown 링크 규칙 | `rules/doc-markdown-link-rules.md`  | 문서 작성, 관련 작업 제안              |
+| Frontmatter 규격   | `rules/doc-frontmatter-standard.md` | 문서 생성 및 수정, 관련 작업 제안      |
+| 문서 작업 규칙     | `rules/doc-implement-rules.md`      | 문서 생성 및 수정, 관련 작업 제안      |
+| Markdown 링크 규칙 | `rules/doc-markdown-link-rules.md`  | 문서 생성 및 수정, 관련 작업 제안      |
 | 파일명 규칙        | `rules/file-naming-rules.md`        | 문서 생성, 파일명 변경, 관련 작업 제안 |
-| Git 규칙           | `rules/git-rules.md`                | git 관련 작업, 관련 작업 제안          |
+| Git 규칙           | `rules/git-rules.md`                | git 작업 및 관련 제안                  |
 
 ## Schema
 
