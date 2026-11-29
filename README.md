@@ -1,7 +1,10 @@
 # NODEBASE
 
-Obsidian 기반 개인 지식 관리 구조  
-에이전트 설정: [Nestlab 저장소](https://github.com/PollyGotACracker/nestlab)
+![banner](/images/banner.gif)
+AI 및 Obsidian 기반 개인 지식 관리 구조
+
+- 지식 저장소 사이트: [Nodebase](https://blog.pollygotacracker.dev)
+- 에이전트 설정: [Nestlab 저장소](https://github.com/PollyGotACracker/nestlab)
 
 ## 폴더 구조
 
@@ -11,13 +14,13 @@ Obsidian 기반 개인 지식 관리 구조
 ├── .github/           # github 설정
 ├── .claudian/         # (ignore) Claude Code Plugin 설정
 ├── .obsidian/         # (ignore) Obsidian 설정
-├── assets/            # 저장소 에셋
+├── images/            # 저장소 이미지
 ├── raw/               # 사용자 작성 또는 수집 자료
 ├── rules/             # 저장소 상세 규칙
 ├── schema/            # ingest, query, lint 절차
 ├── site/              # Quartz 사이트 도구
+│   └── robots.txt     # (별도 추가) 사이트 크롤러 규칙
 ├── wiki/              # 에이전트가 ingest로 작성하는 위키
-│   ├── assets/        # 문서 내부 에셋
 │   ├── sources/       # raw/ 문서 1개 요약
 │   ├── entities/      # 사람, 조직, 제품, 도구 같은 고유명사
 │   ├── concepts/      # 개념, 방법론, 원리
@@ -50,6 +53,10 @@ Obsidian 기반 개인 지식 관리 구조
 
 사이트 게시는 Quartz 도구를 사용한다.
 `raw/` 경로를 페이지로 사용하며, 페이지 index는 `raw/index.md`이다.
+개별 문서의 이미지와 첨부 파일은 `raw/assets/`에, 배너 등 사이트 공용 파일은 `raw/public/`에 저장한다.
+빌드 시 두 폴더는 각각 `site/public/assets/`와 `site/public/public/`로 복사된다.
+사이트에서는 각각 `/assets/파일명.확장자`와 `/public/파일명.확장자`로 참조한다.
+두 폴더의 파일은 모두 사이트에 게시된다.
 관련 커맨드는 `package.json` 파일이 존재하는 저장소 루트 경로에서 실행한다.
 
 ```bash

@@ -3,7 +3,7 @@ title: Markdown 링크 규칙
 description: "Markdown 문서의 링크 작성 규칙을 정의한다. 문서 작업 전 제안, 작성 및 수정할 때 참고한다."
 type: instruction
 created: 2026-11-25
-modified: 2026-11-25
+modified: 2026-11-30
 ---
 
 ### Markdown 링크
@@ -20,6 +20,13 @@ modified: 2026-11-25
 [Ralph Wiggum loop](/concepts/ai-loop-ralph-wiggum.md)
 [Long-running agents](/sources/ai-harness-long-running-agents.md)
 ```
+
+#### 사이트 첨부 파일
+
+- 개별 문서의 이미지와 첨부 파일은 `raw/assets/`에 저장하고 `/assets/파일명.확장자`로 참조한다.
+- 배너 등 사이트 공용 파일은 `raw/public/`에 저장하고 `/public/파일명.확장자`로 참조한다.
+- 두 링크 경로는 사이트 루트를 기준으로 하며, 하위 폴더가 있으면 해당 경로를 포함한다.
+- 이미지는 `![설명](경로)`, 첨부 파일은 `[표시 이름](경로)`로 참조한다.
 
 #### 원본 링크
 
