@@ -3,7 +3,7 @@ title: Markdown 링크 규칙
 description: "Wiki 링크, 출처 참조, 외부 링크에 관한 규칙을 정의한다. Markdown 링크를 생성하거나 수정할 때 참고한다."
 type: instruction
 created: 2026-10-25
-modified: 2026-10-25
+modified: 2026-11-30
 ---
 
 # Markdown 링크 규칙
@@ -20,6 +20,10 @@ modified: 2026-10-25
 [Ralph Wiggum loop](/concepts/ai-loop-ralph-wiggum.md)
 [Long-running agents](/sources/ai-harness-long-running-agents.md)
 ```
+
+## 사이트 첨부 파일
+
+문서 첨부 파일과 사이트 공용 파일의 링크는 [사이트 첨부 파일 규칙](doc-markdown-link-rules.md#사이트-첨부-파일)을 따른다.
 
 ## 원본 링크
 
