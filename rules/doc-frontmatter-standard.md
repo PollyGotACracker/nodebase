@@ -3,7 +3,7 @@ title: Frontmatter 규격
 description: "원본 자료, Wiki 문서, 예약된 파일의 Frontmatter 요구사항을 정의한다. 문서 메타데이터를 작성하거나 검증할 때 참고한다."
 type: instruction
 created: 2026-10-25
-modified: 2026-10-25
+modified: 2026-12-22
 ---
 
 # Frontmatter 규격
@@ -23,6 +23,7 @@ modified: 2026-10-25
   - `wiki/entities`: `entity`
   - `wiki/sources`: `source`
 - `created`(필수): 문서의 최초 생성 날짜
+  원본 파일을 옮긴 문서는 원본 파일의 최종 수정 날짜를 기록한다.
 - `modified`(필수): 현재 내용의 작성 날짜
 
 ## 문서별 필드
