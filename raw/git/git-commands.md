@@ -37,7 +37,7 @@ sources:
     resource: https://git-scm.com/docs/git-mv
     title: git-mv 공식 문서
 created: 2025-07-16
-modified: 2026-12-22
+modified: 2026-12-23
 ---
 
 # Git 커맨드
@@ -65,6 +65,22 @@ git config --global user.email gildong@example.com
 
 ```bash
 git commit --amend --author="Hong Gildong <gildong@example.com>"
+```
+
+## 마지막 로컬 커밋 취소
+
+push하지 않은 마지막 커밋을 취소하고 파일의 변경 내용은 유지한다.
+
+커밋을 취소한다. `--soft`는 작업 디렉터리의 파일과 스테이징 상태를 유지한다.[^git-reset]
+
+```bash
+git reset --soft HEAD~1
+```
+
+스테이징도 취소하려면 이어서 실행한다.
+
+```bash
+git restore --staged .
 ```
 
 ## 커밋 시각 맞추기
@@ -99,6 +115,81 @@ git push origin HEAD~2:<브랜치명>
 git push origin HEAD~2:refs/heads/<브랜치명>
 ```
 
+## upstream 설정
+
+`-u`는 `--set-upstream`의 축약형이며, 로컬 브랜치가 추적할 원격 브랜치를 설정한다.[^git-push]
+최초 push에서 한 번 설정하면 이후에는 원격 저장소와 브랜치를 생략하고 `git push`, `git pull`을 실행할 수 있다.
+
+```bash
+git push -u origin <브랜치명>
+```
+
+## 강제 push
+
+원격 브랜치의 이력을 로컬 이력으로 교체한다. 원격에만 있는 커밋은 브랜치에서 사라진다.[^git-push]
+
+원격 브랜치가 마지막으로 fetch한 상태와 다르면 push를 거부한다. 다른 사람이 새로 올린 커밋을 덮어쓰지 않도록 이 옵션을 우선 사용한다.
+
+```bash
+git push --force-with-lease origin <브랜치명>
+```
+
+`--force`는 원격 브랜치에 새 커밋이 있어도 거부하지 않고 로컬 이력으로 교체하므로, 다른 사람의 커밋이 사라질 수 있다.[^git-push]
+
+```bash
+git push --force origin <브랜치명>
+```
+
+브랜치명 앞에 `+`를 붙이면 해당 브랜치만 강제 push한다. 여러 브랜치를 함께 push할 때 강제 적용 대상을 한정할 수 있다.[^git-push]
+
+```bash
+git push origin +<브랜치명>
+```
+
+## 원격 저장소 이력 초기화
+
+기존 커밋 이력을 모두 버리고, 현재 파일만 담은 첫 커밋으로 원격 브랜치를 교체하는 절차이다.
+`.git`을 삭제하면 로컬의 모든 커밋, 브랜치, stash, 저장소 설정이 사라지므로 필요한 내용은 먼저 백업한다.
+
+1. 다시 연결할 원격 저장소 URL을 확인한다.
+
+```bash
+git remote -v
+```
+
+2. 저장소 루트에서 `.git`을 삭제하고 저장소를 새로 만든다.
+
+```bash
+rm -rf .git
+git init -b <브랜치명>
+```
+
+3. 파일을 스테이징하고 포함할 파일이 맞는지 확인한다.
+
+```bash
+git add -A
+git status
+```
+
+4. 첫 커밋을 만든다.
+
+```bash
+git commit -m "Initial commit"
+```
+
+5. 원격 저장소를 연결하고 원격 브랜치의 현재 이력을 받는다. 6번의 `--force-with-lease`는 이때 받은 상태를 기준으로 원격의 변경 여부를 비교한다.
+
+```bash
+git remote add origin <저장소 URL>
+git fetch origin <브랜치명>
+```
+
+6. 원격 브랜치의 이력을 새 이력으로 교체한다.
+
+```bash
+git push --force-with-lease -u origin <브랜치명>
+```
+
 ## 로컬 저장소를 원격 저장소 상태로 강제 동기화
 
 현재 로컬 브랜치를 원격 브랜치와 같은 상태로 만든다.
@@ -120,6 +211,22 @@ git reset --hard origin/<브랜치명>
 
 ```bash
 git pull origin <브랜치명>
+```
+
+## 로컬 커밋 유지 동기화
+
+원격 브랜치의 최신 이력 위에 로컬 커밋을 다시 적용한다. 다시 적용한 커밋은 해시가 바뀐다.[^git-rebase]
+
+원격의 최신 이력을 받는다.
+
+```bash
+git fetch origin
+```
+
+로컬 커밋을 원격 브랜치 위에 다시 적용한다.
+
+```bash
+git rebase origin/<브랜치명>
 ```
 
 ## 병합 충돌 자동 선택
