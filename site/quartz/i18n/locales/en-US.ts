@@ -56,8 +56,20 @@ export default {
     tableOfContents: {
       title: "Table of Contents",
     },
+    homePresence: {
+      title: "Home Presence",
+      frameTitle: "Home visitors",
+      visitors: "Visitors on the homepage",
+      me: "You",
+      visitor: "Visitor {id}",
+      connecting: "Connecting…",
+      offline: "Offline",
+      online: "{count} online",
+      more: "+{count} more",
+    },
     contentMeta: {
       readingTime: ({ minutes }) => `${minutes} min read`,
+      lastModified: "Last modified",
     },
   },
   pages: {
