@@ -1,15 +1,21 @@
 import { QuartzComponent } from "./types"
 import { pathToRoot } from "../util/path"
+import { defaultTranslation, i18n } from "../i18n"
 
-const HomePresence: QuartzComponent = ({ fileData }) => {
+const HomePresence: QuartzComponent = ({ cfg, fileData }) => {
   if (fileData.slug !== "index") return null
+
+  const text =
+    i18n(cfg.locale).components.homePresence ?? i18n(defaultTranslation).components.homePresence!
 
   return (
     <div class="home-presence">
-      <h3>Home Presence</h3>
+      <h3>{text.title}</h3>
       <iframe
         class="home-presence-iframe"
-        title="홈 방문자"
+        title={text.frameTitle}
+        data-locale={cfg.locale}
+        data-text={JSON.stringify(text)}
         src={`${pathToRoot(fileData.slug)}/static/home-presence.html`}
       />
     </div>
@@ -28,6 +34,7 @@ HomePresence.css = `
   height: 240px;
   margin: .5em 0;
   border: 0;
+  border-radius: 5px;
   flex-shrink: 0;
 }
 `
