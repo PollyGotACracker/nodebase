@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nodebase · 함께 있는 페이지</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/playhtml@2.15.0/dist/style.css"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f1e9;
+        color: #28392e;
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        max-width: 960px;
+        margin: 80px auto;
+        padding: 24px;
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 40px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.15em;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 52px);
+        letter-spacing: -0.05em;
+        line-height: 1.2;
+      }
+      p {
+        line-height: 1.8;
+      }
+      .space {
+        min-height: 260px;
+        border: 1px dashed #91a18f;
+        border-radius: 12px;
+        padding: 28px;
+      }
+      #shared-star {
+        display: inline-block;
+        font-size: 64px;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+      }
+      #shared-star:focus-visible {
+        outline: 3px solid #547a5e;
+      }
+      aside {
+        align-self: start;
+        border: 1px solid #53624e;
+        background: #fffcf4;
+        box-shadow: 5px 5px 0 #d6dacb;
+        font-family: ui-monospace, monospace;
+      }
+      header {
+        background: #28392e;
+        color: #fffcf4;
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .board {
+        padding: 20px 16px;
+      }
+      h2 {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        margin: 0 0 16px;
+      }
+      ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px dotted #bbc1b4;
+        font-size: 12px;
+      }
+      #status {
+        border-top: 1px solid #bbc1b4;
+        padding: 12px 16px;
+        margin: 0;
+        font-size: 12px;
+      }
+      small {
+        display: block;
+        margin-top: 24px;
+        color: #62705f;
+        line-height: 1.8;
+      }
+      @media (max-width: 700px) {
+        main {
+          margin: 24px auto;
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <div class="eyebrow">NODEBASE / PLAYHTML DEMO</div>
+        <h1>지금 같은 페이지에<br />함께 있어요</h1>
+        <p>
+          다른 브라우저나 시크릿 창에서 같은 주소를 열어보세요.<br />서로의
+          커서와 방문자 목록을 볼 수 있습니다.
+        </p>
+        <div class="space">
+          <div
+            id="shared-star"
+            can-move
+            aria-label="모두에게 위치가 공유되는 별"
+          >
+            🌟
+          </div>
+          <p>
+            별을 끌어서 옮겨보세요.<br />다른 창에서도 같은 위치로 움직입니다.
+          </p>
+        </div>
+        <small
+          >실시간 연결과 별의 위치는 playhtml의 공개 서버를 이용합니다.<br />개인
+          정보는 입력하지 마세요.</small
+        >
+      </section>
+      <aside aria-label="실시간 방문자 안내판">
+        <header><span>NODEBASE</span><time id="clock">--:--:--</time></header>
+        <div class="board">
+          <h2>ARRIVALS · 현재 방문자</h2>
+          <ul id="visitors">
+            <li>서버 연결을 기다리는 중…</li>
+          </ul>
+        </div>
+        <p id="status" role="status">CONNECTING</p>
+      </aside>
+    </main>
+    <script type="module">
+      const status = document.querySelector("#status");
+      const visitors = document.querySelector("#visitors");
+      const clock = document.querySelector("#clock");
+      const tick = () => {
+        clock.textContent = new Date().toLocaleTimeString("ko-KR", {
+          hour12: false,
+        });
+      };
+      tick();
+      setInterval(tick, 1000);
+
+      function fail() {
+        status.textContent = "OFFLINE · 새로고침하여 다시 연결하세요";
+        visitors.replaceChildren();
+      }
+
+      try {
+        const { playhtml } =
+          await import("https://unpkg.com/playhtml@2.15.0/dist/playhtml.es.js");
+        playhtml.init({
+          room: "nodebase-playhtml-demo",
+          cursors: { enabled: true },
+          onError: fail,
+        });
+        const timeout = setTimeout(fail, 15000);
+        await playhtml.ready;
+        clearTimeout(timeout);
+
+        function renderVisitors() {
+          const rows = [];
+          for (const [id, person] of playhtml.presence.getPresences()) {
+            if (!person.demo) continue;
+            const row = document.createElement("li");
+            const name = document.createElement("span");
+            name.textContent = person.isMe
+              ? "YOU · 나"
+              : `방문자 ${id.slice(0, 6)}`;
+            const time = document.createElement("time");
+            time.textContent = new Date(
+              person.demo.arrivedAt,
+            ).toLocaleTimeString("ko-KR", { hour12: false });
+            row.append(name, time);
+            rows.push(row);
+          }
+          visitors.replaceChildren(...rows);
+          status.textContent = `LIVE · ${rows.length}명 접속 중`;
+        }
+
+        playhtml.presence.onPresenceChange("demo", renderVisitors);
+        playhtml.presence.setMyPresence("demo", { arrivedAt: Date.now() });
+        renderVisitors();
+      } catch (error) {
+        fail();
+        console.error(error);
+      }
+    </script>
+  </body>
+</html>
