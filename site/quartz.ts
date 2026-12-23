@@ -32,7 +32,7 @@ const articleHeaders = new Set([
 ])
 for (const header of articleHeaders) {
   const contentMeta = header?.findIndex((component) => component.name === "ContentMetadata") ?? -1
-  if (contentMeta >= 0) header!.splice(contentMeta, 1, IconMeta(header![contentMeta]), ModifiedDate)
+  if (contentMeta >= 0) header!.splice(contentMeta, 1, IconMeta(header![contentMeta], ModifiedDate))
 }
 
 const dispatcher = config.plugins.emitters.findIndex(

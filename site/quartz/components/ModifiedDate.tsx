@@ -15,20 +15,11 @@ const ModifiedDate: QuartzComponent = ({ cfg, fileData }) => {
     i18n(defaultTranslation).components.contentMeta.lastModified
 
   return (
-    <p class="content-meta modified-date">
-      <span class="meta-item">
-        <MetaIcon name="pencil" label={label} />
-        <time datetime={modified.toISOString()}>{modifiedText}</time>
-      </span>
-    </p>
+    <span class="meta-item">
+      <MetaIcon name="pencil" label={label} />
+      <time datetime={modified.toISOString()}>{modifiedText}</time>
+    </span>
   )
 }
-
-ModifiedDate.displayName = "ModifiedDate"
-ModifiedDate.css = `
-.content-meta.modified-date {
-  margin-top: -0.75rem;
-}
-`
 
 export default ModifiedDate

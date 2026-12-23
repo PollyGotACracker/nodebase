@@ -39,13 +39,16 @@ const iconMetaCss = `
 }
 `
 
-// content-meta 플러그인의 출력에서 날짜와 읽는 시간 앞에 아이콘을 넣는다.
-export default function IconMeta(contentMeta: QuartzComponent): QuartzComponent {
+// content-meta 플러그인의 출력에서 날짜와 읽는 시간 앞에 아이콘을 표시하고, 작성일 뒤에 수정일을 추가한다.
+export default function IconMeta(
+  contentMeta: QuartzComponent,
+  modifiedDate: QuartzComponent,
+): QuartzComponent {
   const Component: QuartzComponent = (props: QuartzComponentProps) => {
     const meta = contentMeta(props) as VNode<{ children: VNode<{ children: string }>[] }> | null
     if (!meta) return null
 
-    const items = meta.props.children.map((child) => {
+    const items: ReturnType<QuartzComponent>[] = meta.props.children.map((child) => {
       const isReadingTime = child.type === "span"
       const text = child.props.children
       return (
@@ -61,6 +64,8 @@ export default function IconMeta(contentMeta: QuartzComponent): QuartzComponent 
         </span>
       )
     })
+
+    items.splice(1, 0, modifiedDate(props))
 
     return { ...meta, props: { ...meta.props, "show-comma": false, children: items } }
   }
