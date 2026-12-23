@@ -3,30 +3,29 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>홈 방문자 안내판</title>
+    <title>Home Presence</title>
     <style>
-      :root {
-        color-scheme: light dark;
-      }
       * {
         box-sizing: border-box;
       }
       body {
         margin: 0;
-        color: #28392e;
+        color: var(--darkgray);
         background: transparent;
         font:
           12px ui-monospace,
           monospace;
       }
       section {
-        border: 1px solid #53624e;
-        background: #fffcf4;
+        border: 1px solid var(--lightgray);
+        border-radius: 5px;
+        background: var(--light);
+        overflow: hidden;
       }
       header {
         padding: 10px;
-        background: #28392e;
-        color: #fffcf4;
+        background: var(--lightgray);
+        color: var(--dark);
         display: flex;
         justify-content: space-between;
         gap: 8px;
@@ -45,46 +44,56 @@
         justify-content: space-between;
         gap: 8px;
         padding: 8px 0;
-        border-bottom: 1px dotted #bbc1b4;
+        border-bottom: 1px dotted var(--lightgray);
       }
       #status {
         margin: 0;
         padding: 10px;
         line-height: 1.5;
       }
-      @media (prefers-color-scheme: dark) {
-        body {
-          color: #ddd;
-        }
-        section {
-          background: #222;
-          border-color: #777;
-        }
-        header {
-          background: #393639;
-        }
-      }
     </style>
+    <script>
+      // iframe 문서는 부모의 CSS 변수를 상속하지 않으므로 사이트 테마 값을 복사한다.
+      const siteRoot = window.parent.document.documentElement
+      const syncTheme = () => {
+        const siteStyle = window.parent.getComputedStyle(siteRoot)
+        for (const name of ["--light", "--lightgray", "--darkgray", "--dark"]) {
+          document.documentElement.style.setProperty(name, siteStyle.getPropertyValue(name))
+        }
+        document.documentElement.style.colorScheme = siteStyle.colorScheme
+      }
+      syncTheme()
+      const themeObserver = new MutationObserver(syncTheme)
+      themeObserver.observe(siteRoot, { attributeFilter: ["saved-theme"] })
+      window.addEventListener("pagehide", () => themeObserver.disconnect())
+    </script>
   </head>
   <body>
-    <section aria-label="홈 방문자 안내판">
+    <section>
       <header><span>NODEBASE</span><time id="clock">--:--:--</time></header>
-      <h1>ARRIVALS · 현재 홈 방문자</h1>
+      <h1></h1>
       <ul id="visitors"></ul>
-      <p id="status" role="status">CONNECTING · 연결 중…</p>
+      <p id="status" role="status"></p>
     </section>
     <script type="module">
       const status = document.querySelector("#status")
       const visitors = document.querySelector("#visitors")
       const clock = document.querySelector("#clock")
+      const { locale, text: textJson } = window.frameElement.dataset
+      const text = JSON.parse(textJson)
+      const formatTime = (date) => date.toLocaleTimeString(locale, { hour12: false })
+      document.documentElement.lang = locale
+      document.querySelector("section").ariaLabel = text.frameTitle
+      document.querySelector("h1").textContent = text.visitors
+      status.textContent = text.connecting
       const tick = () => {
-        clock.textContent = new Date().toLocaleTimeString("ko-KR", { hour12: false })
+        clock.textContent = formatTime(new Date())
       }
       tick()
       setInterval(tick, 1000)
 
       function fail() {
-        status.textContent = "OFFLINE · 연결되지 않았습니다"
+        status.textContent = text.offline
         visitors.replaceChildren()
       }
 
@@ -104,17 +113,16 @@
           const rows = people.slice(0, 3).map(([id, person]) => {
             const row = document.createElement("li")
             const name = document.createElement("span")
-            name.textContent = person.isMe ? "YOU · 나" : `방문자 ${id.slice(0, 6)}`
+            name.textContent = person.isMe ? text.me : text.visitor.replace("{id}", id.slice(0, 6))
             const time = document.createElement("time")
-            time.textContent = new Date(person.arrival.at).toLocaleTimeString("ko-KR", {
-              hour12: false,
-            })
+            time.textContent = formatTime(new Date(person.arrival.at))
             row.append(name, time)
             return row
           })
           visitors.replaceChildren(...rows)
-          const more = people.length > 3 ? ` · +${people.length - 3}명` : ""
-          status.textContent = `LIVE · ${people.length}명 접속 중${more}`
+          const more =
+            people.length > 3 ? ` · ${text.more.replace("{count}", people.length - 3)}` : ""
+          status.textContent = text.online.replace("{count}", people.length) + more
         }
 
         playhtml.presence.onPresenceChange("arrival", render)
