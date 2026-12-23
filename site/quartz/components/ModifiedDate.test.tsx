@@ -23,7 +23,7 @@ test("modified date label follows the site locale and falls back to English", ()
           dates: { created: new Date("2026-10-25"), modified: new Date("2026-12-22") },
         },
       } as QuartzComponentProps) as any
-    ).props.children.props.children[0].props.label
+    ).props.children[0].props.label
 
   assert.equal(label("en-US"), "Last modified")
   assert.equal(label("ko-KR"), "최종 수정")
