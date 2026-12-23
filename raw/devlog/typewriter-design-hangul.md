@@ -22,6 +22,9 @@ sources:
   - id: developer-mozilla-org-charcodeat
     resource: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/charCodeAt
     title: "MDN: String.prototype.charCodeAt()"
+  - id: developer-mozilla-org-normalize
+    resource: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/normalize
+    title: "MDN: String.prototype.normalize()"
   - id: developer-mozilla-org-requestanimationframe
     resource: https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame
     title: "MDN: Window.requestAnimationFrame()"
@@ -29,8 +32,8 @@ sources:
     resource: https://html.spec.whatwg.org/multipage/form-elements.html
     title: "HTML Standard: The textarea element"
 created: 2026-12-22
-modified: 2026-12-22
-verified: 2026-12-22
+modified: 2026-12-23
+verified: 2026-12-23
 ---
 
 ## 구현 목적
@@ -61,12 +64,67 @@ verified: 2026-12-22
 2. `genCharSteps()`가 문장을 글자별 표시 단계의 2차원 배열로 변환한다.
 3. `startTyping()`이 배열을 순회하며 단계마다 화면을 갱신하고 지연 시간만큼 대기한다.
 4. 마지막 단계까지 표시하면 커서가 깜박이기 시작한다.
+5. `실행` 버튼을 누르면 이전 실행을 중단하고 화면을 지운 뒤, 입력란의 문장을 저장하고 2번부터 다시 진행한다.
 
 ```text
 "안녕 A" → [["ㅇ", "아", "안"], ["ㄴ", "녀", "녕"], [공백], ["A"]]
 ```
 
 ## 설계 흐름
+
+### 글자 단위의 문자열 분리
+
+`genCharSteps()`는 문장을 정규화하고 글자 단위로 나눈 다음, 글자마다 표시 단계를 생성한다.
+
+같은 `한`도 음절 하나로 저장된 형태(NFC)와 자모 세 개로 분리된 형태(NFD)가 있으며, 분리된 형태에는 음절 분해 계산을 적용할 수 없다.
+따라서 먼저 `normalize("NFC")`로 문장을 정규화한다.[^developer-mozilla-org-normalize]
+
+정규화한 문장은 `Intl.Segmenter`를 사용해 사용자가 한 글자로 인식하는 단위(grapheme)로 나눈다.[^developer-mozilla-org-intl-segmenter]
+JavaScript 문자열은 UTF-16 코드 단위로 저장되므로, 인덱스로 순회하면 코드 단위 2개로 이루어진 🦜가 둘로 나뉘어 깨진다.
+`for...of`는 코드 포인트 단위로 순회해 🦜를 유지하지만, 여러 이모지를 결합한 👨‍👩‍👧는 구성 요소로 분리한다.
+`Intl.Segmenter`는 두 이모지를 모두 한 글자로 반환한다.
+
+```js
+export default function genCharSteps(string) {
+  const result = [];
+  const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+  const normalized = string.normalize("NFC");
+
+  for (const { segment } of segmenter.segment(normalized)) {
+    result.push(genSteps(segment));
+  }
+
+  return result;
+}
+```
+
+`genSteps()`는 글자의 길이가 1이고 코드가 한글 음절 범위(`0xAC00` ~ `0xD7A3`)에 있을 때만 조합 단계로 분해한다.
+나머지 글자는 그대로 한 단계가 되며, 공백은 [줄 끝 공백의 표시](#줄-끝-공백의-표시)에서 설명하는 문자열로 바꾼다.
+
+```js
+const UNICODE_HANGUL_FIRST = 0xac00;
+const UNICODE_HANGUL_LAST = 0xd7a3;
+
+function genSteps(segment) {
+  const sCode = segment.charCodeAt(0);
+
+  if (
+    segment.length === 1 &&
+    sCode >= UNICODE_HANGUL_FIRST &&
+    sCode <= UNICODE_HANGUL_LAST
+  ) {
+    // 음절 분해와 조합 단계 생성
+  } else {
+    if (segment === " ") {
+      return ["\u200B\u00A0"];
+    }
+    return [segment];
+  }
+}
+```
+
+`charCodeAt(0)`은 첫 코드 단위만 반환하므로[^developer-mozilla-org-charcodeat], 이 값은 한글 음절의 판별과 분해에만 사용한다.
+이 값으로 글자를 다시 생성하면 국기(🇰🇷)와 키캡(1️⃣) 이모지, `𠮷` 같은 한자가 깨진다.
 
 ### 유니코드 계산 기반 음절 분해
 
@@ -77,7 +135,6 @@ verified: 2026-12-22
 ```js
 const JUNG_STRIDE = 28;
 const CHO_STRIDE = 21 * 28;
-const UNICODE_HANGUL_FIRST = 0xac00;
 
 const offset = sCode - UNICODE_HANGUL_FIRST;
 const cho = Math.floor(offset / CHO_STRIDE);
@@ -120,28 +177,6 @@ if (codeSecond !== codeThird) {
 겹모음과 겹받침은 한 단계로 표시한다.
 두벌식 자판에서 `가` → `갑` → `값`으로 입력하는 겹받침은 `가` → `값`으로 표시된다.
 
-### 자소 단위의 문자열 분리
-
-문장은 `Intl.Segmenter`를 사용해 사용자가 한 글자로 인식하는 단위인 자소(grapheme)로 나눈다.[^developer-mozilla-org-intl-segmenter]
-JavaScript 문자열은 UTF-16 코드 단위로 저장되므로, 인덱스로 순회하면 코드 단위 2개로 이루어진 🦜가 둘로 나뉘어 깨진다.
-`for...of`는 코드 포인트 단위로 순회해 🦜를 유지하지만, 여러 이모지를 결합한 👨‍👩‍👧는 구성 요소로 분리한다.
-`Intl.Segmenter`는 두 이모지를 모두 한 글자로 반환한다.
-
-```js
-const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
-
-for (const { segment } of segmenter.segment(string)) {
-  if (/\p{Extended_Pictographic}/u.test(segment)) {
-    result.push([segment]);
-    continue;
-  }
-  result.push(genSteps(segment.charCodeAt(0)));
-}
-```
-
-그림 문자를 포함한 자소는 그대로 한 단계로 추가한다.
-나머지 글자는 문자 코드를 `genSteps()`에 전달하며, `genSteps()`는 한글 음절을 조합 단계로 분해하고 영문, 숫자, 기호를 한 단계로 반환한다.
-
 ### 완성 문자열과 조합 문자의 분리
 
 화면은 완성된 문자열을 표시하는 `fixed`와 조합 중인 글자를 표시하는 `current`, 두 개의 `span`으로 구성한다.
@@ -180,8 +215,13 @@ if (j === steps.length - 1) {
 지연 시간은 범위 안의 난수로 정해 입력 간격을 불규칙하게 만든다.
 일반 단계는 50 ~ 150ms, 줄바꿈과 문장을 끝내는 부호(`.`, `?`, `!`) 뒤는 200 ~ 600ms를 대기한다.
 `...`이나 `?!`처럼 부호가 이어지면 마지막 부호에서만 오래 대기해, 연속된 부호를 한 번에 입력하는 모습에 맞춘다.
+연속 여부는 현재 단계의 문자 `char`와 다음 글자의 첫 표시 단계 `nextChar`를 비교해 판별한다.
 
 ```js
+const [nextChar] = stepsArray[i + 1] ?? "";
+const breakChars = ["\n", "\r", "\r\n"];
+const puncChars = [".", "?", "!"];
+
 const isDelay =
   breakChars.includes(char) ||
   (puncChars.includes(char) && !puncChars.includes(nextChar));
@@ -199,21 +239,60 @@ await new Promise((resolve) => {
 타이머는 `requestAnimationFrame()`의 콜백에서 시작한다.
 대부분의 브라우저는 백그라운드 탭에서 이 콜백의 호출을 중단하므로[^developer-mozilla-org-requestanimationframe], 탭이 숨겨진 동안 타이핑도 멈추고 탭으로 돌아오면 이어서 진행된다.
 
+### 실행 번호 기반의 이전 실행 종료
+
+표시 도중에 다시 실행하면 이전 반복문을 끝내고 새 문장을 처음부터 표시해야 한다.
+`clearTimeout()`은 이미 시작한 타이머만 취소하므로, `requestAnimationFrame()`의 콜백을 기다리는 한 프레임 안에 다시 실행하면 이전 반복문이 남는다.
+
+실행 여부를 플래그 변수로 관리하면 새 실행이 플래그를 해제할 때 남아 있던 이전 반복문도 계속 진행된다.
+이때 두 문장이 섞여 표시되고, 이전 반복문이 먼저 끝나면 완료 처리가 새 실행까지 중단해 새 문장의 뒷부분이 잘린다.
+
+이 문제는 실행마다 고유한 번호를 부여해 수정했다.
+각 반복문은 시작할 때 받은 번호를 현재 번호와 비교하고, 번호가 다르면 종료한다.
+
+```js
+let currentRunId = 0;
+
+async function startTyping(text) {
+  const runId = ++currentRunId;
+
+  for (const steps of genCharSteps(text)) {
+    for (const char of steps) {
+      if (runId !== currentRunId) return;
+      // 단계 표시와 지연 시간 대기
+    }
+  }
+  if (runId !== currentRunId) return;
+  stopTyping();
+}
+
+function stopTyping() {
+  currentRunId++;
+  clearTimeout(timeoutId);
+}
+```
+
+반복문이 끝난 뒤에도 번호를 비교하므로, 마지막 글자의 콜백을 기다리는 동안 다시 실행해도 이전 실행의 완료 처리가 새 실행을 중단하지 않는다.
+Chrome 159에서 한 프레임 안에 다시 실행하는 조건을 7회 재현했을 때 모두 새 문장만 끝까지 표시되었다.
+
+### 입력란의 기본 문장 복원
+
+초기화하면 `textarea`의 `value`에 기본 문장을 지정한다.
+`value`는 입력란에 표시되는 현재 값이므로 수정 여부와 관계없이 기본 문장이 표시된다.
+`textContent`는 `textarea`의 초기값이며, 사용자가 내용을 수정한 뒤에는 변경해도 입력란에 반영되지 않음에 주의한다.[^html-spec-textarea]
+
 ### 한계
 
-- 국기(🇰🇷)와 키캡(1️⃣) 이모지, `𠮷`처럼 코드 단위 2개로 이루어진 한자는 올바르게 표시되지 않는다.
-  `Extended_Pictographic`에 해당하지 않아 `charCodeAt(0)`이 반환한 첫 코드 단위만 남기 때문이다.[^developer-mozilla-org-charcodeat]
-- 자모가 분리된 형태(NFD)의 한글은 초성만 표시된다. 입력에 `normalize("NFC")`를 적용하면 완성형 음절로 바뀐다.
-- `requestAnimationFrame()`의 콜백을 기다리는 한 프레임 안에 다시 실행하면 이전 문장과 새 문장이 섞여 표시된다.
-  취소할 타이머가 아직 없고, 새 실행이 공용 중단 플래그를 해제해 이전 반복문도 계속 진행되기 때문이다.
-- 입력란의 내용을 수정한 뒤 초기화하면 기본 문장이 입력란에 표시되지 않는다.
-  `textarea`는 값이 한 번 수정되면 `textContent`의 변경을 표시 값에 반영하지 않으므로[^html-spec-textarea], `value`에 문장을 지정해야 한다.
+- `ᄒᆞᆫ`처럼 현대 한글에 없는 자모를 사용하는 옛한글은 조합 단계 없이 한 번에 표시된다.
+  완성형 음절이 유니코드에 없어 정규화한 뒤에도 자모가 분리된 상태로 남기 때문이다.
 
 [^unicode-hangul-syllable]: [Unicode 16.0: Conformance](https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/)
 
 [^developer-mozilla-org-intl-segmenter]: [MDN: Intl.Segmenter](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter)
 
 [^developer-mozilla-org-charcodeat]: [MDN: String.prototype.charCodeAt()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/charCodeAt)
+
+[^developer-mozilla-org-normalize]: [MDN: String.prototype.normalize()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/normalize)
 
 [^developer-mozilla-org-requestanimationframe]: [MDN: Window.requestAnimationFrame()](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)
 
