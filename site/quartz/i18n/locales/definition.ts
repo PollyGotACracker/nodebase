@@ -59,8 +59,20 @@ export interface Translation {
     tableOfContents: {
       title: string
     }
+    homePresence?: {
+      title: string
+      frameTitle: string
+      visitors: string
+      me: string
+      visitor: string
+      connecting: string
+      offline: string
+      online: string
+      more: string
+    }
     contentMeta: {
       readingTime: (variables: { minutes: number }) => string
+      lastModified?: string
     }
   }
   pages: {

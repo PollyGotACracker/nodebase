@@ -42,7 +42,7 @@ export default {
       title: "그래프 뷰",
     },
     recentNotes: {
-      title: "최근 게시글",
+      title: "최근 문서",
       seeRemainingMore: ({ remaining }) => `${remaining}건 더보기 →`,
     },
     transcludes: {
@@ -56,8 +56,20 @@ export default {
     tableOfContents: {
       title: "목차",
     },
+    homePresence: {
+      title: "접속 현황",
+      frameTitle: "홈 방문자",
+      visitors: "현재 홈 방문자",
+      me: "나",
+      visitor: "방문자 {id}",
+      connecting: "연결 중…",
+      offline: "연결되지 않았습니다",
+      online: "{count}명 접속 중",
+      more: "+{count}명",
+    },
     contentMeta: {
       readingTime: ({ minutes }) => `${minutes} min read`,
+      lastModified: "최종 수정",
     },
   },
   pages: {
