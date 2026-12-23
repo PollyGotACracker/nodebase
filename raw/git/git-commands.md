@@ -36,6 +36,9 @@ sources:
   - id: git-mv
     resource: https://git-scm.com/docs/git-mv
     title: git-mv 공식 문서
+  - id: git-add
+    resource: https://git-scm.com/docs/git-add
+    title: git-add 공식 문서
 created: 2025-07-16
 modified: 2026-12-23
 ---
@@ -80,6 +83,27 @@ git reset --soft HEAD~1
 ```bash
 git restore --staged .
 ```
+
+## 변경 일부 스테이징
+
+`-p`(`--patch`)는 인덱스(스테이징 영역)와 작업 디렉터리의 차이를 hunk(변경 덩어리) 단위로 보여 주고, 선택한 hunk만 스테이징한다. 작업 파일의 내용은 유지된다.[^git-add]
+
+```bash
+git add -p <파일 경로>
+```
+
+| **입력** | **동작**                                          |
+| :------: | :------------------------------------------------ |
+|   `y`    | 현재 hunk 스테이징                                |
+|   `n`    | 현재 hunk 건너뛰기                                |
+|   `a`    | 현재 hunk와 파일의 이후 hunk를 모두 스테이징      |
+|   `d`    | 현재 hunk와 파일의 이후 hunk를 모두 건너뛰기      |
+|   `s`    | 고치지 않은 줄을 기준으로 현재 hunk 나누기        |
+|   `e`    | 현재 hunk 직접 편집                               |
+|   `q`    | 종료                                              |
+|   `?`    | 도움말                                            |
+
+cf. 선택한 변경을 되돌리거나 스테이징에서 제외하는 `-p` 옵션은 [git-checkout](https://git-scm.com/docs/git-checkout), [git-restore](https://git-scm.com/docs/git-restore) 문서를 참고한다.
 
 ## 커밋 시각 맞추기
 
@@ -486,3 +510,5 @@ git submodule sync
 [^git-config]: [git-config](https://git-scm.com/docs/git-config)
 
 [^git-mv]: [git-mv](https://git-scm.com/docs/git-mv)
+
+[^git-add]: [git-add](https://git-scm.com/docs/git-add)
