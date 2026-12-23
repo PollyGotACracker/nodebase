@@ -42,7 +42,7 @@ export default {
       title: "그래프 뷰",
     },
     recentNotes: {
-      title: "최근 게시글",
+      title: "최근 문서",
       seeRemainingMore: ({ remaining }) => `${remaining}건 더보기 →`,
     },
     transcludes: {
@@ -58,6 +58,7 @@ export default {
     },
     contentMeta: {
       readingTime: ({ minutes }) => `${minutes} min read`,
+      lastModified: "최종 수정",
     },
   },
   pages: {

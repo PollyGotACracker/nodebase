@@ -56,7 +56,7 @@ plugins:
   - source: "@quartz-community/created-modified-date"
     enabled: true
     options:
-      defaultDateType: modified
+      defaultDateType: created
       priority:
         - frontmatter
         - git
@@ -223,7 +223,6 @@ plugins:
   - source: "@quartz-community/recent-notes"
     enabled: true
     options:
-      title: 최근 문서
       limit: 3
       hideTagPages: true
       hideFolderPages: true
