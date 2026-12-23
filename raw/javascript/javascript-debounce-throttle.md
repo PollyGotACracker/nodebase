@@ -10,8 +10,6 @@ created: 2025-08-12
 modified: 2026-12-22
 ---
 
-# JavaScript debounce와 throttle
-
 ## debounce
 
 호출이 `time` 밀리초 동안 멈춘 뒤 마지막 호출을 한 번 실행한다.

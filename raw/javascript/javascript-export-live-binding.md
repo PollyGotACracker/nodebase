@@ -10,8 +10,6 @@ created: 2025-09-30
 modified: 2026-12-22
 ---
 
-# JavaScript export 값 참조
-
 ES module의 이름 있는 export는 변수 연결(live binding)을 전달한다.
 
 |       **export 대상**        | **변경 참조** | **설명**                            |

@@ -11,8 +11,6 @@ created: 2025-07-11
 modified: 2026-12-22
 ---
 
-# React 코드 분할
-
 코드 분할(Code Splitting)은 최초 로딩 시 바로 사용하지 않는 코드를 별도 파일로 나누고 필요할 때 불러오는 방법이다.
 
 ## lazy와 Suspense

@@ -21,8 +21,6 @@ created: 2026-12-22
 modified: 2026-12-22
 ---
 
-# Git 작업 흐름
-
 - Husky v9, Commitlint, Commitizen으로 커밋 메시지를 작성하고 검증하는 커맨드와 설정이다.
 
 ## 패키지 설치

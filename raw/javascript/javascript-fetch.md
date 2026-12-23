@@ -10,8 +10,6 @@ created: 2026-12-22
 modified: 2026-12-22
 ---
 
-# JavaScript fetch 기본 구조
-
 `fetch()`는 HTTP 요청을 보내고 `Response`로 이행되는 Promise를 반환한다.
 데이터 요청은 다음 순서로 처리한다.
 

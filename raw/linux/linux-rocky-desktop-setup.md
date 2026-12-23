@@ -22,8 +22,6 @@ created: 2026-10-05
 modified: 2026-12-23
 ---
 
-# Rocky Linux 데스크톱 설정
-
 Rocky Linux 10.2의 GNOME 데스크톱을 기준으로 한다.
 
 ## 한글 입력 설정

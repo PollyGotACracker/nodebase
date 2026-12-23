@@ -18,8 +18,6 @@ created: 2026-12-22
 modified: 2026-12-22
 ---
 
-# journalctl 로그 확인
-
 - systemd 서비스의 로그를 `journalctl`로 확인하는 커맨드 모음이다.
 - 서비스가 실행되는 서버에 SSH로 접속해 실행한다.
 

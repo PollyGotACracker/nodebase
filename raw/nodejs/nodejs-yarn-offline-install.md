@@ -10,8 +10,6 @@ created: 2024-10-04
 modified: 2026-12-22
 ---
 
-# Node.js와 Yarn 오프라인 설치
-
 해당 문서는 Windows 기준이며 다음 버전을 사용하여 작성되었다.
 Node.js v20.11.1
 yarn v1.22.22

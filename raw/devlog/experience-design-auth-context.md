@@ -29,12 +29,51 @@ created: 2025-08-07
 modified: 2026-12-22
 ---
 
-# React 인증 Context
+## 구현 목적
 
 React Router와 axios를 사용하는 환경에서 렌더링 전에 인증 상태를 확인하고 리디렉션하는 구조이다.
 쿠키를 사용하지 않고, 서버가 access token과 refresh token을 모두 응답 header로 전달하는 경우를 기준으로 한다.
 
-## 구조
+## 요구사항
+
+- 페이지를 렌더링하기 전에 인증 상태를 확인하고 리디렉션한다.
+- 쿠키 없이 response header로 전달받은 access token과 refresh token을 사용한다.
+- 새로고침 후에도 로그인 상태를 유지한다.
+- `401` 응답을 받으면 토큰을 재발급하고 이전 요청을 다시 보낸다.
+- 동시에 필요한 재발급은 요청 한 번으로 처리한다.
+- 로그인하면 접근하려던 페이지로 이동한다.
+- 존재하지 않는 경로에는 404 페이지를 표시한다.
+
+## 환경
+
+- React: Context로 인증 상태 관리
+- React Router: `createBrowserRouter`로 route 구성
+- axios: interceptor로 토큰 추가와 `401` 응답 처리
+- 토큰 저장소: 메모리, 브라우저 `sessionStorage`
+
+## 데이터 흐름
+
+```text
+최초 진입(init, Fallback 표시)
+  → refresh token 확인
+    → 없음: logout → unauthenticated
+    → 있음: 재발급 요청
+      → 성공: login → authenticated
+      → 실패: logout → unauthenticated
+
+API 요청
+  → request interceptor가 access token을 header에 추가
+  → 401 응답이면 재발급 요청
+    → 성공: 이전 요청 다시 전송
+    → 실패: logout
+
+인증 상태 변경
+  → PrivateRoute / PublicRoute가 페이지 렌더링 또는 리디렉션
+```
+
+## 설계 흐름
+
+### 구조
 
 토큰 값과 인증 상태를 분리하고, 리디렉션에 필요한 인증 상태만 state로 관리한다.
 
@@ -55,7 +94,7 @@ src/auth/
 └── useLogout.js
 ```
 
-## 토큰 저장소
+### 토큰 저장소
 
 ```js
 // tokenStore.js
@@ -79,7 +118,7 @@ export const refreshTokenStore = {
 };
 ```
 
-## 인증 Context
+### 인증 Context
 
 인증 상태는 다음 세 가지이다.
 
@@ -137,7 +176,7 @@ export const useAuth = () => {
 };
 ```
 
-## 토큰 재발급
+### 토큰 재발급
 
 재발급은 `AuthProvider` 내부에서 다음 두 시점에 실행한다.
 
@@ -179,7 +218,7 @@ useEffect(() => {
 - `authApi`는 interceptor가 없는 axios 인스턴스이다. 로그인과 재발급 요청에 사용하여 `401` 처리가 반복되지 않게 한다.
 - 재발급할 때 refresh token도 바뀔 수 있으므로 진행 중인 재발급 요청을 공유하여 중복 요청을 막는다.
 
-## axios interceptor
+### axios interceptor
 
 request interceptor는 요청마다 저장소에서 토큰을 읽으므로 React 외부에 작성할 수 있다.
 
@@ -212,7 +251,7 @@ useEffect(() => {
 - `_retry`는 다시 보낸 요청이 `401`을 반환할 때 재발급이 반복되는 것을 막는다.
 - response interceptor는 여러 개를 등록할 수 있으며 등록한 순서대로 실행된다.
 
-## 인증 상태별 리디렉션
+### 인증 상태별 리디렉션
 
 wrapper 컴포넌트에서 인증 상태를 확인하면 `useEffect` 없이 페이지를 렌더링하기 전에 리디렉션할 수 있다.
 
@@ -245,7 +284,7 @@ export const PublicRoute = () => {
 };
 ```
 
-## Router 구성
+### Router 구성
 
 route 데이터에 인증 필요 여부를 `auth`로 저장하고, 값에 따라 상위 route의 wrapper를 구분한다.
 
@@ -278,7 +317,7 @@ const router = createBrowserRouter([
   일치하는 route가 없으면 wrapper가 렌더링되지 않으므로 `useOutlet() ?? <NotFoundPage />`로 처리할 수 없다.
 - `errorElement`는 wrapper를 대신하여 표시되므로 공통 레이아웃이 적용되지 않는다.
 
-## 로그인과 로그아웃 hook
+### 로그인과 로그아웃 hook
 
 인증 상태 변경과 페이지 이동을 함께 처리한다.
 

@@ -153,7 +153,7 @@ export function Comments() {
 }
 ```
 
-## 제약과 이슈
+## 한계와 이슈
 
 ⚠️ 서버 prefetch 없이 클라이언트에서만 `useSuspenseInfiniteQuery` 를 사용해 fetch 하는 경우…
 

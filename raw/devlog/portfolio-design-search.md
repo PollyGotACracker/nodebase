@@ -258,7 +258,7 @@ export function consumeSearchNavigation(url: string) {
 이동 처리는 `Link`의 `onNavigate`에서 실행한다.
 `onClick`은 새 탭으로 여는 클릭에도 실행되지만, `onNavigate`는 현재 화면에서 이동할 때만 실행된다.
 
-### 알려진 제약
+### 한계
 
 - `grep`은 옵션이 없으면 입력을 일반 문자열로 처리하며, `-E`에는 POSIX 확장 정규표현식 대신 JavaScript 문법을 적용한다.
 - CSS Custom Highlight API를 지원하지 않는 브라우저에서는 강조 없이 이동만 한다.

@@ -17,8 +17,6 @@ created: 2022-09-25
 modified: 2026-12-23
 ---
 
-# JavaScript 핵심 개념
-
 Core JavaScript와 jsFlow 강의에서 학습한 내용을 정리하였다. 예제의 전역 `this`는 브라우저의 non-strict 모드를 기준으로 한다.
 
 ## 데이터 타입

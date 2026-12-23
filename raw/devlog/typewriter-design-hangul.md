@@ -199,7 +199,7 @@ await new Promise((resolve) => {
 타이머는 `requestAnimationFrame()`의 콜백에서 시작한다.
 대부분의 브라우저는 백그라운드 탭에서 이 콜백의 호출을 중단하므로[^developer-mozilla-org-requestanimationframe], 탭이 숨겨진 동안 타이핑도 멈추고 탭으로 돌아오면 이어서 진행된다.
 
-### 알려진 제약
+### 한계
 
 - 국기(🇰🇷)와 키캡(1️⃣) 이모지, `𠮷`처럼 코드 단위 2개로 이루어진 한자는 올바르게 표시되지 않는다.
   `Extended_Pictographic`에 해당하지 않아 `charCodeAt(0)`이 반환한 첫 코드 단위만 남기 때문이다.[^developer-mozilla-org-charcodeat]

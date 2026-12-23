@@ -10,8 +10,6 @@ created: 2024-06-04
 modified: 2026-12-22
 ---
 
-# TanStack Query v5
-
 ## 콜백 변경
 
 - `useQuery`에서는 `onError`, `onSettled`, `onSuccess`가 삭제되었다.

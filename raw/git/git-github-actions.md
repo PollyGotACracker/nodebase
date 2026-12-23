@@ -31,8 +31,6 @@ modified: 2026-12-23
 verified: 2026-12-23
 ---
 
-# GitHub Actions workflow 설정
-
 - GitHub Actions는 push나 PR 같은 저장소 이벤트가 발생하면 테스트, 빌드, 배포 등을 자동으로 실행하는 GitHub의 기능이다.
 - workflow는 실행 조건과 작업을 정의한 YAML 파일이며, 저장소의 `.github/workflows/`에 `.yml` 또는 `.yaml` 확장자로 저장한다.[^workflow-syntax]
 

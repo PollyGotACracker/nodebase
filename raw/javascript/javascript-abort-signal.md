@@ -23,8 +23,6 @@ created: 2024-05-18
 modified: 2026-12-22
 ---
 
-# JavaScript AbortSignal
-
 cf. [PollyGotACracker/hello-javascript](https://github.com/PollyGotACracker/hello-javascript/tree/HEAD/011.abort_signal)
 `AbortSignal`을 `fetch()`의 `signal` 옵션으로 전달하면 사용자 취소나 시간 초과로 요청을 중단할 수 있다.
 

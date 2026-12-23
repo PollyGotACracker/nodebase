@@ -21,8 +21,6 @@ created: 2021-07-17
 modified: 2026-12-23
 ---
 
-# JavaScript Vibration API
-
 `navigator.vibrate()`는 진동 장치가 있는 기기에서 진동을 실행하는 메서드이다.[^mdn-vibrate]
 배열로 진동 패턴을 지정하는 방법은 블로그 예제를 참고하였다.[^doolyit-vibration]
 
