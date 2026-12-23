@@ -19,8 +19,6 @@ modified: 2026-12-23
 verified: 2026-12-23
 ---
 
-# JavaScript 클래스와 클로저 비교
-
 클래스(Class)는 데이터와 그 데이터를 다루는 코드를 캡슐화하여 객체를 생성하는 템플릿이다.[^mdn-classes] 클로저(Closure)는 함수와 그 함수가 선언될 당시의 Lexical Environment의 조합이다.[^mdn-closures] 두 방식 모두 상태와 그 상태를 변경하는 동작을 함께 관리한다.
 
 각 개념의 동작 원리는 [JavaScript 핵심 개념](javascript-core.md)에서 설명한다.

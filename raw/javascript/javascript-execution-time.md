@@ -10,8 +10,6 @@ created: 2024-09-20
 modified: 2026-12-22
 ---
 
-# JavaScript 실행 시간 측정
-
 측정할 코드의 앞뒤에서 `performance.now()`를 호출하고 차이를 구한다.
 
 ```js

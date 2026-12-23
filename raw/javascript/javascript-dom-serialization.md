@@ -10,8 +10,6 @@ created: 2024-12-30
 modified: 2026-12-22
 ---
 
-# JavaScript DOM 직렬화
-
 DOM 요소는 `JSON.stringify()`나 `Object.toString()`으로 내용을 문자열로 바꿀 수 없다.
 
 ## 직렬화

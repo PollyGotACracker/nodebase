@@ -10,8 +10,6 @@ created: 2025-06-11
 modified: 2026-12-22
 ---
 
-# CSS GPU 합성 깨짐
-
 ## 증상
 
 antd `message` 컴포넌트에서 간헐적인 깜빡임, 화면 찢어짐(tearing), 픽셀 왜곡이 발생하였다.

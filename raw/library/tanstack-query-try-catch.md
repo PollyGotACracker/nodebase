@@ -10,8 +10,6 @@ created: 2024-06-04
 modified: 2026-12-22
 ---
 
-# TanStack Query try-catch 사용
-
 TanStack Query는 `queryFn`과 `mutationFn`이 에러를 던지거나 거부된 Promise를 반환할 때 요청을 실패로 처리한다.
 두 함수에서 `try-catch`로 에러를 잡고 다시 던지지 않으면 원래 에러가 TanStack Query에 전달되지 않는다.
 

@@ -18,8 +18,6 @@ modified: 2026-12-23
 verified: 2026-12-23
 ---
 
-# JavaScript querySelector 축약 함수
-
 `document.querySelector()`는 CSS 선택자와 일치하는 첫 번째 요소를 반환하는 메서드이다.[^mdn-query-selector] 여러 번 호출하는 코드에서는 `$`처럼 짧은 이름의 함수로 감싸 반복되는 코드를 줄일 수 있다.
 
 ## 구현

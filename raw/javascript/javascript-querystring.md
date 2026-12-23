@@ -10,8 +10,6 @@ created: 2025-06-27
 modified: 2026-12-22
 ---
 
-# JavaScript 쿼리 문자열
-
 ## 값 변경
 
 현재 URL의 쿼리 문자열에서 지정한 키의 값을 바꾼 `URLSearchParams`를 반환한다.

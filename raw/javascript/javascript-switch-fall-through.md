@@ -9,8 +9,6 @@ created: 2025-01-15
 modified: 2026-12-22
 ---
 
-# JavaScript switch fall-through
-
 fall-through는 `case`에 `break`가 없어 다음 `case`의 코드가 이어서 실행되는 동작이다.
 
 ## 여러 case 통합
