@@ -47,3 +47,140 @@ html {
     }
   }
 }
+
+// Show the logo beside the site title
+.page-title > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+
+  @media all and ($mobile) {
+    margin-right: 0.75rem;
+    font-size: 1.35rem;
+  }
+
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: 1.15em;
+    height: 1.15em;
+    background: url("static/logo.svg") center / contain no-repeat;
+  }
+}
+
+// Style explorer entries
+.explorer-content {
+  .explorer-ul li > a,
+  .folder-container {
+    border-radius: 5px;
+    padding: 0.25rem 0.5rem;
+    line-height: 1.4;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      background-color: var(--highlight);
+    }
+  }
+
+  .explorer-ul li > a {
+    display: block;
+    color: var(--darkgray);
+    font-size: 0.9rem;
+    font-weight: $normalWeight;
+    opacity: 1;
+
+    &.active {
+      background-color: var(--highlight);
+      color: var(--secondary);
+      font-weight: $semiBoldWeight;
+    }
+  }
+
+  .folder-container div > a,
+  .folder-container div > button span {
+    color: var(--dark);
+  }
+
+  .folder-icon {
+    color: var(--gray);
+  }
+
+  .folder-outer > ul {
+    margin-left: 0.85rem;
+    padding-left: 0.4rem;
+  }
+}
+
+// Style document lists
+.section > .desc > h3 > a.internal {
+  padding: 0;
+  color: var(--dark);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    color: var(--secondary);
+  }
+}
+
+li.section-li {
+  margin: 0;
+  border-bottom: 1px solid var(--lightgray);
+
+  > .section {
+    grid-template-columns: 7.5rem 1fr;
+    column-gap: 1rem;
+    padding: 0.9rem 0;
+
+    @media all and (max-width: 600px) {
+      grid-template-columns: 1fr;
+    }
+
+    > .desc > h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.6rem;
+    }
+
+    > .meta {
+      margin: 0;
+      color: var(--darkgray);
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      opacity: 0.75;
+    }
+
+    > .tags {
+      grid-column: -2;
+      justify-content: flex-start;
+      gap: 0 0.75rem;
+      margin: 0.15rem 0 0;
+
+      a.tag-link {
+        margin: 0;
+        padding: 0;
+        background-color: transparent;
+        color: var(--darkgray);
+        font-size: 0.85rem;
+        font-weight: $normalWeight;
+        opacity: 0.75;
+
+        &:hover {
+          color: var(--secondary);
+          opacity: 1;
+        }
+      }
+    }
+  }
+}
+
+// Set the banner for each theme
+:root[saved-theme="light"] img[alt="banner"] {
+  content: url("public/banner.gif");
+}
+
+:root[saved-theme="dark"] img[alt="banner"] {
+  content: url("public/banner.gif");
+}
