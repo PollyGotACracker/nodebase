@@ -1,5 +1,5 @@
 import { i18n } from "../i18n"
-import { FullSlug, getFileExtension, joinSegments, pathToRoot } from "../util/path"
+import { FullSlug, joinSegments, pathToRoot } from "../util/path"
 import { CSSResourceToStyleElement, JSResourceToScriptElement } from "../util/resources"
 import { googleFontHref, googleFontSubsetHref } from "../util/theme"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
@@ -25,7 +25,7 @@ export default (() => {
     const url = new URL(`https://${cfg.baseUrl ?? "example.com"}`)
     const path = url.pathname as FullSlug
     const baseDir = fileData.slug === "404" ? path : pathToRoot(fileData.slug!)
-    const iconPath = joinSegments(baseDir, "static/icon.png")
+    const staticDir = joinSegments(baseDir, "static")
 
     // Url of current page
     const socialUrl =
@@ -74,10 +74,7 @@ export default (() => {
             <meta property="og:image" content={ogImageDefaultPath} />
             <meta property="og:image:url" content={ogImageDefaultPath} />
             <meta name="twitter:image" content={ogImageDefaultPath} />
-            <meta
-              property="og:image:type"
-              content={`image/${getFileExtension(ogImageDefaultPath) ?? "png"}`}
-            />
+            <meta property="og:image:type" content="image/png" />
           </>
         )}
 
@@ -89,7 +86,15 @@ export default (() => {
           </>
         )}
 
-        <link rel="icon" href={iconPath} />
+        {[16, 32].map((size) => (
+          <link
+            rel="icon"
+            type="image/png"
+            sizes={`${size}x${size}`}
+            href={joinSegments(staticDir, `favicon-${size}x${size}.png`)}
+          />
+        ))}
+        <link rel="apple-touch-icon" href={joinSegments(staticDir, "apple-touch-icon.png")} />
         <meta name="description" content={description} />
         <meta name="generator" content="Quartz" />
 
