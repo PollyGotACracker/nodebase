@@ -5,10 +5,10 @@ type: raw
 tags: []
 status: stable
 created: 2026-10-25
-modified: 2026-11-30
+modified: 2026-12-28
 ---
 
-![banner](public/banner.gif)
+![banner](/public/banner_dark.gif)
 학습한 기술과 프로젝트 설계, 문제 해결 과정을 기록하는 개인 지식 저장소입니다.
 
 ## 찾아보기

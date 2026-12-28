@@ -219,9 +219,9 @@ li.section-li {
 
 // Set the banner for each theme
 :root[saved-theme="light"] img[alt="banner"] {
-  content: url("public/banner.gif");
+  content: url("public/banner_light.gif");
 }
 
 :root[saved-theme="dark"] img[alt="banner"] {
-  content: url("public/banner.gif");
+  content: url("public/banner_dark.gif");
 }

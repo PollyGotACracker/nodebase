@@ -1,6 +1,10 @@
 # NODEBASE
 
-![banner](/images/banner.gif)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="images/banner_light.gif">
+  <img src="images/banner_dark.gif" alt="모니터 앞에 앉은 모란앵무">
+</picture>
+
 AI 및 Obsidian 기반 개인 지식 관리 구조
 
 - 지식 저장소 사이트: [Nodebase](https://blog.pollygotacracker.dev)
