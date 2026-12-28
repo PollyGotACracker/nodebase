@@ -39,8 +39,11 @@ sources:
   - id: git-add
     resource: https://git-scm.com/docs/git-add
     title: git-add 공식 문서
+  - id: git-commit
+    resource: https://git-scm.com/docs/git-commit
+    title: git-commit 공식 문서
 created: 2025-07-16
-modified: 2026-12-23
+modified: 2026-12-29
 ---
 
 ## 사용자 설정
@@ -104,6 +107,14 @@ git add -p <파일 경로>
 |   `?`    | 도움말                                            |
 
 cf. 선택한 변경을 되돌리거나 스테이징에서 제외하는 `-p` 옵션은 [git-checkout](https://git-scm.com/docs/git-checkout), [git-restore](https://git-scm.com/docs/git-restore) 문서를 참고한다.
+
+## 스테이징과 커밋 동시 실행
+
+`-a`(`--all`)는 Git이 추적하는 파일의 수정과 삭제를 스테이징한 뒤 커밋한다. 새로 만든 파일은 포함하지 않으므로 `git add`로 먼저 스테이징한다.[^git-commit]
+
+```bash
+git commit -am "<커밋 메시지>"
+```
 
 ## 커밋 시각 맞추기
 
@@ -512,3 +523,4 @@ git submodule sync
 [^git-mv]: [git-mv](https://git-scm.com/docs/git-mv)
 
 [^git-add]: [git-add](https://git-scm.com/docs/git-add)
+[^git-commit]: [git-commit](https://git-scm.com/docs/git-commit)
