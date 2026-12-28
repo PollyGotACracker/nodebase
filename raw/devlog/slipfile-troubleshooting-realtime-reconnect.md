@@ -8,15 +8,8 @@ tags:
   - realtime
 status: draft
 repo: https://github.com/PollyGotACracker/project-slipfile
-sources:
-  - id: slipfile-pull-26
-    resource: https://github.com/PollyGotACracker/project-slipfile/pull/26
-    title: "project-slipfile #26: 채팅 기능 추가"
-  - id: slipfile-pull-27
-    resource: https://github.com/PollyGotACracker/project-slipfile/pull/27
-    title: "project-slipfile #27: 채널 재연결 및 연결 상태 표시 기능 추가"
 created: 2026-12-27
-modified: 2026-12-27
+modified: 2026-12-29
 ---
 
 ## 증상
@@ -80,7 +73,9 @@ async function disconnectChannel() {
       .send({ type: "broadcast", event: "channel-ended", payload: {} })
       .catch(console.error);
   }
-  await supabase.removeChannel(channel);
+  const result = await supabase.removeChannel(channel);
+  supabase.auth.dispose();
+  if (result !== "ok") throw new Error("채널 연결 해제에 실패했습니다.");
 }
 
 function waitForHost() {
@@ -125,9 +120,16 @@ channel.subscribe((status) => {
 
 ### 입장 판정의 대기 시간 추가
 
-처음 입장하는 게스트는 호스트가 없으면 최대 5초 동안 다음 `sync`를 기다린다.
+처음 입장하는 게스트가 호스트를 찾지 못하면 다음 `sync`를 기다리도록 5초 타이머를 설정하였다.
+호스트가 없는 상태로 다시 동기화되면 그 시점부터 5초를 다시 계산한다.
 이미 입장했던 게스트는 호스트가 없어도 먼저 자신을 등록하고, 이후 호스트 복귀를 기다리는 판정을 따른다.
-존재하지 않는 방 코드로 입장하면 거절 안내가 약 5.9초 뒤에 표시된다.
+
+수정 당시에는 메인 화면에서 코드 형식만 검사한 뒤 입장 화면으로 이동했다.
+당시 존재하지 않는 방에 입장을 시도했을 때 거절 안내가 표시되기까지 약 5.9초가 걸렸다.
+이후 메인 화면에 호스트 조회를 추가하면서 코드 입력 단계와 실제 입장 단계의 대기 시간이 달라졌다.
+
+- 메인 화면에서 코드 입력: `hasChannelHost()`가 마지막 `sync` 이후 1.5초 동안 호스트를 찾지 못하면 입장 화면으로 이동하기 전에 안내한다.
+- 공유 링크로 직접 접속하거나 조회 후 호스트가 퇴장한 경우: 실제 입장을 시도할 때 `connectChannel()`이 호스트의 Presence를 다시 검사하고, 호스트가 없으면 5초 타이머를 적용한다.
 
 ### 보낸 사람 정보를 포함한 채팅 메시지
 
