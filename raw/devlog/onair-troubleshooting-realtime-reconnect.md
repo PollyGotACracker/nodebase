@@ -7,7 +7,7 @@ tags:
   - supabase
   - realtime
 status: draft
-repo: https://github.com/PollyGotACracker/project-slipfile
+repo: https://github.com/PollyGotACracker/project-onair
 created: 2026-12-27
 modified: 2026-12-29
 ---

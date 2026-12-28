@@ -6,7 +6,7 @@ tags:
   - design
   - supabase
 status: draft
-repo: https://github.com/PollyGotACracker/project-slipfile
+repo: https://github.com/PollyGotACracker/project-onair
 sources:
   - id: supabase-com-presence
     resource: https://supabase.com/docs/guides/realtime/presence

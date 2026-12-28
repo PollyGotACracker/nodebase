@@ -8,7 +8,7 @@ tags:
   - vercel
   - github-actions
 status: draft
-repo: https://github.com/PollyGotACracker/project-slipfile
+repo: https://github.com/PollyGotACracker/project-onair
 sources:
   - id: vercel-com-sensitive-environment-variables
     resource: https://vercel.com/docs/environment-variables/sensitive-environment-variables
@@ -17,7 +17,7 @@ sources:
     resource: https://vercel.com/docs/cli/env
     title: "Vercel: vercel env"
 created: 2026-12-27
-modified: 2026-12-27
+modified: 2026-12-29
 ---
 
 ## 증상

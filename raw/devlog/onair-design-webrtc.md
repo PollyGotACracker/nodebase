@@ -7,7 +7,7 @@ tags:
   - javascript
   - webRTC
 status: draft
-repo: https://github.com/PollyGotACracker/project-slipfile
+repo: https://github.com/PollyGotACracker/project-onair
 sources:
   - id: developer-mozilla-org-rtcpeerconnection
     resource: https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection
