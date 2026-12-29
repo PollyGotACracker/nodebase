@@ -80,7 +80,7 @@ window.history.replaceState(null, "", `?${newParams.toString()}`);
 그러나 코드를 바꾸고 나서 2가지 이슈가 발생하였다.
 
 1. 리렌더링 누락 이슈: 쿼리스트링을 가져올 때 팀원 A는 커스텀 훅의 `get` (`useSearchParams`),  
-   팀원 B는 prefetch를 위해 서버 컴포넌트에서 `searchParams` prop 을 사용했다.  
+   팀원 B는 prefetch를 위해 서버 컴포넌트에서 `searchParams` prop을 사용했다.  
    팀원 A의 페이지에서는 문제가 없었지만 팀원 B의 페이지에서 브라우저 주소만 변경되고 리렌더링되지 않았다.
 2. 값 불일치 이슈: 간헐적으로 쿼리스트링과 API 요청 시 Request 값이 일치하지 않는 경우가 생겼다.
 
@@ -96,7 +96,7 @@ window.history.replaceState(null, "", `?${newParams.toString()}`);
   - `window.location.search`
     - 호출 시점에 브라우저에서 직접 읽으므로 항상 최신값 보장
   - `useSearchParams`
-    - React 상태이기 때문에 의존성 없이 메모이제이션 되는 경우 갱신값을 읽을 수 없음
+    - React 상태이기 때문에 의존성 없이 메모이제이션되는 경우 갱신값을 읽을 수 없음
 
 ## 해결 흐름
 
