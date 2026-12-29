@@ -20,10 +20,11 @@ sources:
     resource: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/any_static
     title: MDN AbortSignal.any()
 created: 2024-05-18
-modified: 2026-12-22
+modified: 2026-12-29
 ---
 
 cf. [PollyGotACracker/hello-javascript](https://github.com/PollyGotACracker/hello-javascript/tree/HEAD/011.abort_signal)
+
 `AbortSignal`을 `fetch()`의 `signal` 옵션으로 전달하면 사용자 취소나 시간 초과로 요청을 중단할 수 있다.
 
 ## 사용자 취소
@@ -76,8 +77,8 @@ const fetchMyData = async (attempts = 5) => {
   for (let attempt = 1; ; attempt += 1) {
     try {
       const response = await fetch("https://httpbin.org/delay/5", { signal });
-      if (response.ok) return await response.json();
-      return;
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.json();
     } catch (err) {
       if (signal.aborted || attempt >= attempts) throw err;
     }
