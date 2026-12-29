@@ -19,7 +19,7 @@ sources:
     resource: https://pptr.dev/api/puppeteer.page.emulatemediatype
     title: "Puppeteer 문서"
 created: 2026-11-29
-modified: 2026-11-29
+modified: 2026-12-29
 ---
 
 ## 구현 목적
@@ -54,7 +54,7 @@ Puppeteer는 DevTools Protocol로 Chrome을 제어하는 JavaScript 라이브러
 7. 한글 폰트를 Base64로 주입하고 폰트 준비를 기다린다.
 8. PDF에서 열리지 않는 링크를 정리한다.
 9. `public/files/portfolio.pdf`로 저장한 뒤 브라우저와 서버를 종료한다.
-   배포 명령의 다음 단계인 `vercel`이 이 파일을 정적 파일로 함께 배포한다.
+   배포 명령의 마지막 단계인 `vercel`이 이 파일을 정적 파일로 함께 배포한다.
 
 ## 설계 흐름
 
@@ -64,7 +64,7 @@ Puppeteer는 DevTools Protocol로 Chrome을 제어하는 JavaScript 라이브러
 | 출력 전용 페이지 | 요청 헤더를 검사하고 소개, 경력, 프로젝트, 교육, 저장소 섹션을 배치한다.                           |
 | 문서 모드 스타일 | `data-portfolio-document` 속성과 `document` 속성으로 웹 화면의 장식과 레이아웃을 PDF용으로 바꾼다. |
 | 인쇄 스타일      | `@media print`에서 여백, 페이지 나눔, 색상 변수를 지정한다.                                        |
-| 배포 명령        | `build`, `pdf`, `vercel`을 `&&`로 연결해 앞 단계가 성공했을 때만 다음 단계를 실행한다.             |
+| 배포 명령        | `build`, `pdf`, `search`, `remove-dev-files`, `vercel`을 `&&`로 연결해 순서대로 실행한다.           |
 
 생성 스크립트는 빌드 결과물을 로컬 3333 포트에서 실행하고, Puppeteer가 이 서버의 출력 전용 페이지를 연다.
 출력 전용 페이지는 웹 화면의 섹션 컴포넌트를 그대로 재사용한다.
@@ -81,9 +81,13 @@ Vercel 안내에 따르면 `puppeteer`가 내려받는 Chrome은 약 280 MB로 �
 ```json
 {
   "scripts": {
+    "build:dev": "next build && pnpm run pdf:dev && pnpm run search",
     "pdf": "node scripts/generatePdf.mjs",
-    "deploy": "pnpm run build && pnpm run pdf && vercel --prod",
-    "deploy:dev": "pnpm run build && pnpm run pdf && vercel"
+    "pdf:dev": "node scripts/generatePdf.mjs --dev",
+    "search": "node scripts/generateSearch.mjs",
+    "remove-dev-files": "node -e \"for (const f of ['public/files/portfolio.dev.pdf', 'public/search.dev.json']) require('fs').rmSync(f, { force: true })\"",
+    "deploy": "pnpm run build && pnpm run pdf && pnpm run search && pnpm run remove-dev-files && vercel --prod",
+    "deploy:dev": "pnpm run build:dev && pnpm run remove-dev-files && vercel"
   }
 }
 ```
@@ -240,7 +244,7 @@ await page.evaluate(() => document.fonts.ready);
 PDF에서 열리지 않는 링크는 저장 직전에 DOM을 수정해 정리한다.
 `mailto:` 링크는 `href`를 제거하고, 이미지 링크는 상대 경로 앞에 사이트 주소를 붙인다.
 이미지 링크는 `/api`로 시작하는 상대 경로이므로, PDF에서는 사이트 주소가 없으면 대상을 찾지 못한다.
-이 처리는 렌더링된 DOM에만 적용되어 웹 화면의 컴포넌트 코드는 바뀌지 않는다.
+이 처리는 렌더링된 DOM에만 적용되며, 웹 화면의 컴포넌트 코드는 그대로 유지한다.
 
 ```js
 await page.evaluate((prodUrl) => {

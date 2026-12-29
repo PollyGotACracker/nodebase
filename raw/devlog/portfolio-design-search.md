@@ -42,7 +42,7 @@ sources:
     resource: https://nextjs.org/docs/app/api-reference/components/link
     title: "Next.js: Link Component"
 created: 2026-12-22
-modified: 2026-12-22
+modified: 2026-12-29
 ---
 
 ## 구현 목적
@@ -115,7 +115,8 @@ modified: 2026-12-22
     "build": "next build",
     "pdf": "node scripts/generatePdf.mjs",
     "search": "node scripts/generateSearch.mjs",
-    "deploy": "pnpm run build && pnpm run pdf && pnpm run search && vercel --prod"
+    "remove-dev-files": "node -e \"for (const f of ['public/files/portfolio.dev.pdf', 'public/search.dev.json']) require('fs').rmSync(f, { force: true })\"",
+    "deploy": "pnpm run build && pnpm run pdf && pnpm run search && pnpm run remove-dev-files && vercel --prod"
   }
 }
 ```

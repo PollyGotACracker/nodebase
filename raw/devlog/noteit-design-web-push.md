@@ -28,7 +28,7 @@ sources:
     resource: https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/showNotification
     title: "MDN: showNotification"
 created: 2024-05-24
-modified: 2026-11-29
+modified: 2026-12-29
 ---
 
 ## 구현 목적
@@ -164,7 +164,7 @@ sequelize.define(
   {
     id: { type: BIGINT, autoIncrement: true, primaryKey: true },
     user_id: { type: STRING(225), allowNull: false },
-    hour: { type: INTEGER, allowNull: false }, // 값 검증: 0 미만 또는 24 초과 시 오류
+    hour: { type: INTEGER, allowNull: false }, // 값 검증: 0 미만 또는 23 초과 시 오류
     endpoint: { type: TEXT, allowNull: false },
     auth_key: { type: STRING(225), allowNull: false },
     p256dh_key: { type: STRING(225), allowNull: false },
