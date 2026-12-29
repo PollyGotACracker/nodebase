@@ -104,10 +104,10 @@ modified: 2026-12-29
 포트폴리오의 콘텐츠는 배포할 때만 바뀌므로 요청마다 서버에서 검색할 필요가 없다.
 페이지 8개를 수집한 인덱스의 크기는 약 11KB여서 브라우저가 전체를 내려받아도 부담이 작다.
 
-생성 스크립트는 Chrome을 실행하므로 `build`와 분리해 배포 명령에서 실행한다.
-`vercel` 명령으로 배포하면 Vercel 서버가 `build` 스크립트를 다시 실행한다.
-`build`에 인덱스 생성을 포함하면 서버에서도 Chrome이 필요하므로, `build`는 `next build`만 실행하고 완성된 인덱스 파일을 업로드한다.
-[PDF 생성](portfolio-design-puppeteer.md)도 Chrome이 필요하므로 배포 명령에서 실행한다.
+생성 스크립트는 Chrome을 실행하므로 배포 커맨드에서 실행한다.
+`vercel`로 배포하면 Vercel 서버가 `build` 스크립트를 다시 실행하므로, `build`에 인덱스 생성을 포함하면 서버에도 Chrome이 필요하다.
+따라서 `build`는 `next build`만 실행하고 완성된 인덱스 파일을 업로드한다.
+[PDF 생성](portfolio-design-puppeteer.md)도 Chrome이 필요하므로 배포 커맨드에서 실행한다.
 
 ```json
 {
@@ -168,8 +168,7 @@ const { rows } = await page.$eval("main", searchContent);
 ### 경로 목록 기반 페이지 수집
 
 고정 페이지의 주소는 Next.js 빌드 결과의 경로 목록에서 읽고, 동적 페이지의 주소는 본문의 링크로 찾는다.
-링크 탐색은 링크가 없는 주소를 찾지 못한다.
-토이 프로젝트는 `?type=toy` 쿼리로 구분되고 과목은 파일명으로 주소가 정해지므로, 이 주소들은 데이터에서 직접 구한다.
+링크 탐색으로는 링크가 없는 주소를 찾지 못하므로, `?type=toy` 쿼리로 구분되는 토이 프로젝트와 파일명으로 정해지는 과목의 주소는 데이터에서 직접 구한다.
 
 동적 페이지의 폴더에 `search.ts`를 두면 생성 스크립트가 이 파일에서 주소 매개변수 목록을 받는다.
 주소를 만드는 규칙이 해당 페이지 옆에 있어 경로를 옮겨도 함께 이동하고, 데이터에 항목을 추가하면 다음 생성부터 반영된다.
@@ -178,10 +177,10 @@ const { rows } = await page.$eval("main", searchContent);
 export default async function searchParams({
   readJson,
 }: {
-  readJson: (file: string) => Promise<unknown[]>;
+  readJson: (file: string) => Promise<ProjectType[]>;
 }) {
   const toys = await readJson(FILES.PROJECTS_TOY);
-  return toys.map((_, id) => id + TOY_QUERY);
+  return toys.map(({ title }) => encodeURIComponent(title) + TOY_QUERY);
 }
 ```
 
@@ -219,7 +218,7 @@ JavaScript의 `\b`는 한글을 단어 문자로 인식하지 않아 한글 검�
 |     `ab`      |      `-w`       | 단어 단위로 검색한다.               |
 |     `.*`      |      `-E`       | JavaScript 정규표현식으로 검색한다. |
 
-검색 패널은 대소문자를 구분하지 않는 상태가 기본이고, `grep`은 실제 명령과 같이 구분하는 상태가 기본이다.
+검색 패널은 대소문자를 구분하지 않는 상태가 기본이고, `grep`은 실제 커맨드와 같이 구분하는 상태가 기본이다.
 
 ### CSS Custom Highlight API 기반 본문 강조
 
@@ -235,7 +234,7 @@ if (CSS.highlights) CSS.highlights.set(NAME, new Highlight(...ranges));
 
 강조 스타일은 전역 CSS 파일 대신 컴포넌트의 `<style>` 요소로 추가한다.
 전역 CSS에 `::highlight()`를 작성하면 운영 빌드가 CSS 파싱 오류로 중단되었다.
-Next.js의 Turbopack은 항상 Lightning CSS로 CSS를 처리하는데, 당시 설치된 버전(`1.32.0`)이 이 선택자를 지원하지 않았다.
+Next.js의 Turbopack은 항상 Lightning CSS로 CSS를 처리하는데, 당시 Turbopack에 내장된 Lightning CSS가 이 선택자를 인식하지 못했다.
 
 페이지를 이동하거나 모달이 열리면 본문이 늦게 표시될 수 있으므로, `MutationObserver`로 본문의 변경을 감지해 강조를 다시 적용한다.
 

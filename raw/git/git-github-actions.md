@@ -172,7 +172,7 @@ gh secret list
 - name: Deploy
   env:
     VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-  run: vercel deploy --prebuilt --token="$VERCEL_TOKEN"
+  run: vercel deploy --prebuilt
 ```
 
 fork한 저장소에서 보낸 PR의 `pull_request` workflow에는 `GITHUB_TOKEN`을 제외한 secrets가 전달되지 않는다.[^workflow-events]
@@ -180,7 +180,7 @@ fork한 저장소에서 보낸 PR의 `pull_request` workflow에는 `GITHUB_TOKEN
 ## 권한 설정
 
 `permissions`에 필요한 권한만 지정하면 지정하지 않은 권한은 모두 `none`이 된다.[^workflow-syntax]
-비공개 저장소에서 `actions/checkout`을 사용하는 job에는 `contents: read`를 함께 지정해야 한다.
+따라서 비공개 저장소에서 `actions/checkout`을 사용하는 job에 `permissions`를 지정할 때는 `contents: read`를 포함한다.
 
 | **작업**                  | **필요한 권한**                   |
 | :------------------------ | :-------------------------------- |
@@ -249,7 +249,7 @@ jobs:
 ```
 
 - `working-directory`는 `run`에만 적용되므로 `cache-dependency-path`와 `path`는 저장소 루트를 기준으로 쓴다.
-- Git 이력으로 문서의 작성일이나 수정일을 계산하는 사이트는 `actions/checkout`에 `fetch-depth: 0`을 지정해 전체 이력을 받는다.
+- 사이트가 Git 이력으로 문서의 작성일이나 수정일을 계산한다면 `actions/checkout`에 `fetch-depth: 0`을 지정해 전체 이력을 받는다.
 
 ### Vercel 배포 준비
 
@@ -269,7 +269,7 @@ Vercel 배포 workflow를 실행하기 전에 프로젝트 연결, 토큰, 환�
    ```
 
 2. 생성된 `.vercel/project.json`에서 `orgId`와 `projectId`를 확인한다.
-   Git 저장소로 찾은 프로젝트를 연결하면 저장소 루트의 `.vercel/repo.json`에 저장된다.[^vercel-project-linking]
+   Git 저장소로 프로젝트를 찾아 연결했다면 저장소 루트의 `.vercel/repo.json`에서 확인한다.[^vercel-project-linking]
 
    ```json
    {
@@ -295,10 +295,10 @@ Vercel 배포 workflow를 실행하기 전에 프로젝트 연결, 토큰, 환�
    ```
 
 6. Vercel의 Git 연동으로도 배포되지 않도록 프로젝트의 **Settings → Git → Connected Git Repository**에서 **Disconnect**를 선택한다.[^vercel-git-settings]
-7. Vercel 프로젝트에 접근 권한이 없는 팀원도 Preview 주소를 열어야 하면 프로젝트의 **Deployment Protection**에서 **Vercel Authentication**을 끈다.
+7. Preview 주소는 프로젝트 접근 권한이 없는 팀원에게 열리지 않을 수 있다. 이 팀원도 열어야 하면 프로젝트의 **Deployment Protection**에서 **Vercel Authentication**을 끈다.
    새 프로젝트에는 기본으로 켜져 있으며, 끄면 기존 배포를 포함한 모든 배포가 주소를 아는 사람에게 공개된다.[^vercel-authentication]
 
-Preview 주소에는 계정이나 팀의 slug가 포함된다.[^vercel-generated-urls]
+접근 설정과 별개로 Preview 주소에는 계정이나 팀의 slug가 포함된다.[^vercel-generated-urls]
 개인 이름이 표시되지 않게 하려면 팀 설정의 **General**에서 Team URL을 바꾼다.
 
 ### Vercel Preview 배포
@@ -343,14 +343,14 @@ jobs:
 
       - name: Build
         run: |
-          vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
-          vercel build --token="$VERCEL_TOKEN"
+          vercel pull --yes --environment=preview
+          vercel build
 
       # 배포 주소를 다음 step에서 쓸 출력으로 저장
       - name: Deploy
         id: deploy
         run: |
-          url=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN")
+          url=$(vercel deploy --prebuilt)
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Comment PR
@@ -368,8 +368,8 @@ jobs:
 
 ### Vercel Production 배포
 
-Preview 설정에서 다음 항목을 바꾸고, 프로젝트 의존성 설치, 테스트, PR 댓글 step을 제거한다.
-운영 브랜치에 직접 push하는 경우가 있으면 의존성 설치와 테스트 step은 유지한다.
+Production workflow는 Preview 설정을 바탕으로 작성한다. 실행 조건과 `vercel` 커맨드 옵션을 아래처럼 바꾸고, PR 댓글 step과 `pull-requests: write` 권한을 제거한다.
+프로젝트 의존성 설치와 테스트 step도 제거한다. 운영 브랜치에 직접 push하는 경우가 있으면 이 두 step은 유지한다.
 
 ```yaml
 name: Deploy Production
@@ -388,11 +388,11 @@ jobs:
       # checkout, pnpm, Node.js, Vercel CLI 설치 step은 Preview와 동일
       - name: Build
         run: |
-          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel pull --yes --environment=production
+          vercel build --prod
 
       - name: Deploy
-        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+        run: vercel deploy --prebuilt --prod
 ```
 
 ### AWS S3 배포
@@ -458,7 +458,7 @@ jobs:
             curl -fsS -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL"
 ```
 
-커밋 메시지 등 이벤트의 상세 데이터는 `$GITHUB_EVENT_PATH`가 가리키는 JSON 파일에서 `jq`로 읽는다.
+알림에 커밋 메시지 같은 이벤트의 상세 데이터를 추가하려면 `$GITHUB_EVENT_PATH`가 가리키는 JSON 파일에서 `jq`로 읽는다.
 
 ## PR 병합 조건
 
@@ -475,7 +475,7 @@ jobs:
 
 필수 job은 해당 브랜치로 보내는 PR에서 항상 실행되는 것만 지정한다.
 브랜치나 경로 조건 때문에 실행되지 않은 workflow의 job은 대기 상태로 남아 병합을 막는다.[^github-required-checks]
-e.g. `main`에 push할 때만 실행되는 Production 배포 job
+e.g. `main`에 push할 때만 실행되는 Production 배포 job은 필수 job으로 지정하지 않는다.
 
 병합한 PR의 브랜치를 자동으로 삭제하려면 저장소의 **Settings → General → Pull Requests**에서 **Automatically delete head branches**를 선택한다.[^github-branch-deletion]
 
@@ -484,7 +484,7 @@ e.g. `main`에 push할 때만 실행되는 Production 배포 job
 `uses`의 `@` 뒤에는 action의 버전을 지정한다.
 GitHub는 Node.js 20의 지원을 중단했으므로, Node.js 24로 실행되는 버전을 사용한다.[^node20-deprecation]
 
-| **Action**              | **사용 중인 Node.js 20 이하 버전** | **2026-12-23 최신 버전** |
+| **Action**              | **Node.js 20 이하 버전**        | **2026-12-23 최신 버전** |
 | :---------------------- | :--------------------------------: | :----------------------: |
 | `actions/checkout`      |             `v3`, `v4`             |           `v7`           |
 | `actions/setup-node`    |                `v4`                |           `v7`           |

@@ -30,7 +30,7 @@ sources:
     resource: https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/toggle_event
     title: "MDN: HTMLElement toggle event"
 created: 2026-12-25
-modified: 2026-12-25
+modified: 2026-12-29
 ---
 
 ## 구현 목적
@@ -153,8 +153,8 @@ const [repo, commits, posts] = await Promise.all([
 ]);
 ```
 
-푸터와 같은 레이아웃에 있는 Source Control 패널도 GitHub 활동 내역을 조회하므로, 실패하면 빈 목록을 표시하도록 처리했다.
-이 패널의 오류가 처리되지 않으면 레이아웃 전체가 오류 화면으로 바뀌어 종도 표시되지 않는다.
+푸터와 같은 레이아웃에는 GitHub 활동 내역을 조회하는 Source Control 패널도 있다.
+이 패널의 오류를 처리하지 않으면 레이아웃 전체가 오류 화면으로 바뀌어 종도 사라지므로, 조회에 실패하면 빈 목록을 표시한다.
 
 글 목록을 조회하지 못하면 종에 점을 표시하지 않으며, 알림 창에는 안내 문구와 블로그 링크를 표시한다.
 
@@ -189,7 +189,7 @@ const hasUnseenPost = useClientValue(() => {
 <button
   type="button"
   popoverTarget="notifications"
-  aria-label={showDot ? "알림, 새 글 있음" : "알림"}
+  aria-label={showDot ? "Notifications, new posts available" : "Notifications"}
 >
   <Codicon name={showDot ? "bell-dot" : "bell"} />
 </button>

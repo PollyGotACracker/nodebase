@@ -18,10 +18,10 @@ sources:
     resource: https://github.com/leoforfree/cz-customizable
     title: leoforfree/cz-customizable
 created: 2026-12-22
-modified: 2026-12-22
+modified: 2026-12-29
 ---
 
-- Husky v9, Commitlint, Commitizen으로 커밋 메시지를 작성하고 검증하는 커맨드와 설정이다.
+- Husky v9로 Git hook을 설정하고, Commitlint로 커밋 메시지를 검증하며, Commitizen으로 메시지를 작성한다. 아래 순서대로 설정한다.
 
 ## 패키지 설치
 
@@ -58,7 +58,7 @@ echo 'npx --no -- commitlint --edit "$1"' > .husky/commit-msg
 ## pre-commit hook
 
 - `husky init`이 만든 `.husky/pre-commit`은 필요에 맞게 바꾸거나 제거한다.
-- `lint-staged`를 사용하는 경우 패키지와 대상 파일 규칙을 먼저 설정한다.
+- 스테이징한 파일만 검사하는 `lint-staged`를 사용하려면 패키지를 설치하고 대상 파일 규칙을 먼저 설정한다.
 
 ```bash
 # lint-staged를 사용할 경우
@@ -99,7 +99,7 @@ module.exports = {
   ],
   messages: {
     type: '커밋 유형을 선택하세요:',
-    scope: '변경 범위를 입력하세요 (선택사항):',
+    customScope: '변경 범위를 입력하세요 (선택사항):',
     subject: '짧은 변경 설명을 입력하세요:\n',
     body: '자세한 변경 설명을 입력하세요 (선택사항):\n',
     confirmCommit: '위 내용으로 커밋하시겠습니까?',
@@ -111,6 +111,8 @@ module.exports = {
 ```
 
 ## 커밋 실행
+
+변경 사항을 스테이징한 뒤 `npm run commit`을 실행하고, 표시되는 질문에 답해 커밋한다.
 
 ```bash
 git add .

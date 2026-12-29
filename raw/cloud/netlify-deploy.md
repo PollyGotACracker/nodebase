@@ -7,16 +7,16 @@ tags:
   - deploy
 status: draft
 created: 2025-06-27
-modified: 2026-12-22
+modified: 2026-12-29
 ---
 
 ## 저장소 권한
 
-비공개 서브모듈 저장소는 main 저장소와 서브모듈 저장소에서 각각 설정한다.
+비공개 서브모듈을 사용하면 Netlify의 Deploy key를 main 저장소와 서브모듈 저장소에 모두 등록한다.
 
-1. Netlify의 `Build & deploy` 설정에서 Deploy key를 다시 생성한다.
-2. 서브모듈 저장소의 `Settings > Repository > Deploy keys > Privately accessible deploy keys`에서 해당 키를 `Enable`한다. 빌드 커맨드가 있어도 write 권한은 필요 없다.
-3. 나머지 저장소에서도 같은 키를 `Enable`한다. 서브모듈 저장소에만 설정하면 main 저장소 권한이 없어진다.
+1. Netlify의 `Project configuration > Developer settings > Continuous deployment > Deploy key`에서 Deploy key를 다시 생성한다.
+2. 서브모듈 저장소의 `Settings > Repository > Deploy keys > Privately accessible deploy keys`에서 해당 키를 `Enable`한다. 이 키에는 write 권한을 부여하지 않아도 되며, 빌드 커맨드를 실행하는 경우도 같다.
+3. main 저장소를 포함한 나머지 저장소에서도 같은 키를 `Enable`한다. 키를 서브모듈 저장소에만 등록하면 main 저장소 권한이 없어진다.
 
 ## 서브모듈 URL
 
@@ -43,13 +43,13 @@ git submodule sync
 
 ## 빌드 설정
 
-`Build & deploy > Build settings`에서 설정한다.
+`Project configuration > Developer settings > Continuous deployment > Build settings`에서 설정한다.
 
-|     **항목**      | **값**                                |
-| :---------------: | :------------------------------------ |
-|  Base directory   | 프로젝트 경로                         |
-| Package directory | Base directory와 동일                 |
-|   Build command   | 빌드 커맨드(e.g. `yarn run build`)    |
-| Publish directory | 빌드 결과 경로(e.g. `/frontend/dist`) |
+|     **항목**      | **값**                                                        |
+| :---------------: | :------------------------------------------------------------ |
+|  Base directory   | 프로젝트 경로                                                 |
+| Package directory | Base directory와 다를 때만 지정                               |
+|   Build command   | 빌드 커맨드(e.g. `yarn run build`)                            |
+| Publish directory | Base directory 기준 경로(e.g. Base가 `frontend`이면 `dist`)   |
 
 환경 변수는 `Environment variables > Add a variable`에서 추가한다.

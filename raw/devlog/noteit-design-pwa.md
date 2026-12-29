@@ -34,7 +34,7 @@ sources:
     resource: https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerGlobalScope/skipWaiting
     title: "MDN: skipWaiting"
 created: 2024-05-24
-modified: 2026-11-29
+modified: 2026-12-29
 ---
 
 ## 구현 목적
@@ -77,13 +77,17 @@ PWA는 웹 기술로 만든 앱을 기기에 설치해 독립된 창에서 실�
 
 ### 독립 창 표시의 매니페스트 구성
 
-- 설치 가능 기준: Chrome은 다음 조건을 요구한다.
+브라우저가 설치 UI를 제공하려면 매니페스트와 페이지가 조건을 충족해야 한다. Chrome의 조건은 다음과 같다.
+
+- 설치 가능 기준
   - HTTPS
   - `short_name` 또는 `name`
   - 192px과 512px 아이콘
   - `start_url`
   - `display`: `fullscreen`, `standalone`, `minimal-ui`, `window-controls-overlay` 중 하나
   - `prefer_related_applications`가 없거나 `false`
+  - 앱이 아직 설치되지 않음
+  - 사용자가 페이지를 한 번 이상 클릭 또는 탭하고 30초 이상 열람
 
 매니페스트는 `client/public`의 정적 JSON 파일로 두고 HTML의 `<link rel="manifest">`로 연결한다.
 이름은 `name`과 `short_name`에 같은 값을 지정하고, 시작 주소는 `"."`, 표시 모드는 `standalone`으로 지정한다.
@@ -169,13 +173,11 @@ HTML에는 매니페스트 연결 외에 iOS 홈 화면용 `apple-touch-icon`과
 
 ### 앱 진입 시 서비스 워커 등록
 
-- 서비스 워커: 푸시 메시지를 받으려면 활성 서비스 워커가 필요하다.
-
-서비스 워커는 클라이언트 진입 모듈의 마지막 줄에서 `/service_worker.js`를 등록한다.
+푸시 메시지를 받으려면 활성 서비스 워커가 필요하므로, 클라이언트 진입 모듈의 마지막 줄에서 `/service_worker.js`를 등록한다.
 스크립트가 `public` 폴더에 있어 빌드 결과의 루트 경로에서 제공되므로, 서비스 워커의 제어 범위는 루트 전체이다.
 `install` 이벤트에서는 `skipWaiting()`을 호출해 대기 단계를 건너뛴다.
-`activate` 이벤트에서는 `clients.claim()`을 호출해 이미 열린 페이지를 즉시 제어한다.
-`skipWaiting()`만으로는 새 서비스 워커가 이미 열린 페이지를 제어하지 않으므로 두 호출을 함께 사용한다.
+`activate` 이벤트에서는 `clients.claim()`을 호출해 최초 등록처럼 아직 제어되지 않는 열린 페이지를 즉시 제어한다.
+기존 서비스 워커가 제어하던 페이지는 `skipWaiting()`으로 새 서비스 워커에 전환된다.
 
 ```javascript
 // 진입 모듈: 렌더링 후 서비스 워커 등록
@@ -191,6 +193,7 @@ self.addEventListener("activate", () => {
 });
 ```
 
+이 서비스 워커에는 캐시 기능이 없다.
 Chrome의 설치 가능 기준 문서는 서비스 워커나 `fetch` 핸들러를 요구 조건으로 나열하지 않는다.
 따라서 캐시 없는 서비스 워커는 문서에 나열된 설치 조건에 영향을 주지 않는다.
 

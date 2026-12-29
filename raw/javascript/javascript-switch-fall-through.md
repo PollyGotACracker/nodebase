@@ -6,14 +6,14 @@ tags:
   - javascript
 status: draft
 created: 2025-01-15
-modified: 2026-12-22
+modified: 2026-12-29
 ---
 
 fall-through는 `case`에 `break`가 없어 다음 `case`의 코드가 이어서 실행되는 동작이다.
 
 ## 여러 case 통합
 
-다음은 `case 'a'`와 `case 'b'`의 본문이 중복되는 코드이다. `break`를 쓰는 구조에도 같은 방법을 적용한다.
+다음은 `case 'a'`와 `case 'b'`의 본문이 중복되는 코드이다.
 
 ```js
 switch (target) {
@@ -42,6 +42,8 @@ switch (target) {
 }
 ```
 
+`return` 대신 `break`를 쓰는 구조에도 같은 방법을 적용한다.
+
 ## 다음 case 실행
 
 특정 동작 뒤에 다음 `case`까지 실행할 때는 의도를 주석으로 남긴다.
@@ -50,7 +52,7 @@ switch (target) {
 switch (value) {
   case "a":
     console.log("Case A");
-  // fall-through
+  // fall through
   case "b":
     console.log("Case B");
     break;

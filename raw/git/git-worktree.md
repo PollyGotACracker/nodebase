@@ -27,7 +27,7 @@ sources:
     resource: https://cursor.com/changelog/2-0
     title: Cursor 2.0 변경 사항
 created: 2026-10-02
-modified: 2026-12-22
+modified: 2026-12-29
 ---
 
 - 하나의 저장소에 작업 디렉터리를 여러 개 연결해 브랜치별로 동시에 작업하는 Git 기능이다.
@@ -37,7 +37,7 @@ modified: 2026-12-22
 
 ### 생성
 
-같은 브랜치는 동시에 두 worktree에 체크아웃할 수 없다.
+브랜치나 커밋을 지정해 worktree를 생성한다. 같은 브랜치는 동시에 두 worktree에 체크아웃할 수 없다.
 
 기존 브랜치를 새 경로에 체크아웃한다.
 
@@ -168,12 +168,12 @@ CLI 대화 중에는 다음을 입력한다.
 /worktree
 ```
 
-### Cursor
+### Grok Build(구 Cursor)
 
 - Cursor 2.0(2025-10)부터 최대 8개 에이전트를 병렬 실행하며, 각 에이전트는 별도 git worktree 또는 원격 머신에서 작업한다.
 - Agents Window: 실행 위치 메뉴에서 **New worktree**를 선택한다.
 - `.cursor/worktrees.json`: 새 worktree에서 실행할 설치 커맨드를 지정한다.
-- 기본 25개를 넘으면 오래된 worktree를 자동으로 정리하며, `git worktree add`로 만든 worktree도 대상이 될 수 있다.
+- worktree가 기본 한도인 25개를 넘으면 오래된 것부터 자동으로 정리하며, `git worktree add`로 만든 worktree도 대상이 될 수 있다.
 
 IDE 채팅에서 worktree를 만들어 작업을 시작한다.
 

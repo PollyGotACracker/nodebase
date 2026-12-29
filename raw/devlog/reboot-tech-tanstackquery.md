@@ -30,17 +30,17 @@ sources:
     resource: https://tanstack.com/query/v5/docs/framework/react/guides/suspense#fetch-on-render-vs-render-as-you-fetch
     title: "Suspense | TanStack Query React Docs"
 created: 2026-05-08
-modified: 2026-11-29
+modified: 2026-12-29
 ---
 
 ## 개념
 
-시간 흐름에 따라 실행되는 동작은 다음과 같다.
+무한 스크롤 목록의 훅은 prefetch 여부에 따라 선택한다. prefetch를 실행할 수 있는 시점은 다음과 같다.
 
 1. In event handlers:  
-   사용자 인터렉션(hover, focus) 시 미리 prefetch
+   사용자 인터랙션(hover, focus) 시 미리 prefetch
 2. In components:  
-   Request Waterfall 회피 (`usePrefetchQuery`/`usePrefetchInfiniteQuery`)
+   요청이 앞 요청을 기다려 차례로 실행되는 Request Waterfall 회피 (`usePrefetchQuery`/`usePrefetchInfiniteQuery`)
 3. 라우터 통합(Router Integration):  
    라우트 진입 시 필요 데이터 선언
 4. 서버 렌더링
@@ -54,12 +54,12 @@ modified: 2026-11-29
 > ├─ Yes → 로딩 UI를 <Suspense>로 처리할 것인가?
 > │        ├─ Yes → useSuspenseInfiniteQuery ✅ (권장)
 > │        └─ No  → useInfiniteQuery (status 분기)
-> └─ No  → 클라이언트에서만 fetch하는가?
-> ├─ 로딩 중 UI 필요 → useInfiniteQuery
-> └─ Suspense 경계 사용 → useSuspenseInfiniteQuery ⚠️ (주의)
+> └─ No  → 로딩 상태를 어디에서 처리하는가?
+>          ├─ 컴포넌트 내부 → useInfiniteQuery
+>          └─ Suspense 경계 → useSuspenseInfiniteQuery ⚠️ (주의)
 > ```
 
-| 기준                          | `useInfiniteQuery`                     | `useSuspenseInfiniteQuery`                               |
+| **기준**                      | **`useInfiniteQuery`**                 | **`useSuspenseInfiniteQuery`**                           |
 | ----------------------------- | -------------------------------------- | -------------------------------------------------------- |
 | 서버 prefetch 필수 여부       | 불필요                                 | 사실상 필수 <br>(안 하면 Suspend)                        |
 | 로딩 UI 위치                  | 컴포넌트 내부 (`status === 'pending'`) | 상위 `<Suspense>` fallback                               |
@@ -76,9 +76,9 @@ modified: 2026-11-29
 ### 상황 1: App Router + 서버에서 prefetch (권장)
 
 Server Component에서 `prefetchInfiniteQuery`로 데이터를 미리 채운 뒤,  
-Client Component에서 `useSuspenseInfiniteQuery`사용
+Client Component에서 `useSuspenseInfiniteQuery`를 사용한다.
 
-```javascript
+```tsx
 // app/projects/page.tsx (Server Component)
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { getQueryClient } from './get-query-client'
@@ -91,8 +91,9 @@ export default function ProjectsPage() {
   // usePrefetchInfiniteQuery를 사용
   queryClient.prefetchInfiniteQuery({
     queryKey: ['projects'],
+    // 서버에서는 상대 주소를 해석할 수 없으므로 절대 주소를 사용
     queryFn: ({ pageParam }: { pageParam: number }) =>
-      fetch(`/api/projects?cursor=${pageParam}`).then((r) => r.json()),
+      fetch(`${process.env.API_URL}/api/projects?cursor=${pageParam}`).then((r) => r.json()),
     initialPageParam: 0,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
     pages: 1, // 첫 페이지만 prefetch
@@ -106,7 +107,7 @@ export default function ProjectsPage() {
 }
 ```
 
-```javascript
+```tsx
 // app/projects/project-list.tsx (Client Component)
 'use client'
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
@@ -127,12 +128,12 @@ export function ProjectList() {
 
 ### 상황 2: 클라이언트에서만 데이터 fetch
 
-`useInfiniteQuery` 사용
+다음처럼 서버에서 prefetch하지 않는 경우에는 `useInfiniteQuery`를 사용한다.
 
 - 사용자 인터랙션 이후에만 필요한 데이터(예: 모달 내부, 탭 전환 후 로드되는 섹션)
 - "Load more" 버튼이 있는 인피니트 스크롤 목록을 서버에서 prefetch하지 않고 그대로 클라이언트에서 처리하는 경우
 
-```javascript
+```tsx
 'use client'
 import { useInfiniteQuery } from '@tanstack/react-query'
 
@@ -155,8 +156,7 @@ export function Comments() {
 
 ## 한계와 이슈
 
-⚠️ 서버 prefetch 없이 클라이언트에서만 `useSuspenseInfiniteQuery` 를 사용해 fetch 하는 경우…
+⚠️ 서버 prefetch 없이 `useSuspenseInfiniteQuery`를 사용하면 렌더링 시도, suspend, fetch, 리렌더링 순서로 실행되어 비효율적이다.
 
-- Request Waterfall 이 발생, 쿼리가 직렬로 순차 실행되어 성능이 나빠지게 된다.
-- 렌더링 시도 → suspend → fetch → 리렌더링 흐름이 되어 비효율적이다.  
-   또한 로딩 스피너를 먼저 표시하므로(Suspense fallback) SSR의 이점을 놓치게 된다.
+- 요청이 차례로 실행되는 Request Waterfall이 발생해 성능이 나빠질 수 있다.
+- Suspense fallback이 먼저 표시되어 SSR의 이점을 얻지 못한다.

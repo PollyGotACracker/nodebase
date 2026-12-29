@@ -1,6 +1,6 @@
 ---
 title: VS Code TypeScript 버전 충돌
-description: "VS Code와 Cursor에서 에디터와 프로젝트의 TypeScript 버전이 달라 리팩터링 메뉴가 동작하지 않을 때 해결하는 방법을 정리한 문서이다."
+description: "VS Code와 Grok Build(구 Cursor)에서 에디터와 프로젝트의 TypeScript 버전이 달라 리팩터링 메뉴가 동작하지 않을 때 해결하는 방법을 정리한 문서이다."
 type: raw
 tags:
   - vscode

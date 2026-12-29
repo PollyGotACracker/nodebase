@@ -97,7 +97,7 @@ sources:
     resource: https://yozm.wishket.com/magazine/detail/3339/
     title: CLAUDE.md 이렇게 쓰면 정말 편합니다
 created: 2026-11-25
-modified: 2026-12-23
+modified: 2026-12-29
 ---
 
 AI 에이전트의 결과는 프롬프트 문장과 함께 에이전트가 보는 정보, 도구, 검증 방식, 반복 조건의 영향을 받는다.
@@ -136,7 +136,7 @@ AI 에이전트의 결과는 프롬프트 문장과 함께 에이전트가 보�
 
 ### 하네스 엔지니어링
 
-모델을 둘러싼 도구, 규칙, 검증 장치를 설계하는 방법이다. 에이전트가 실수하면 규칙이나 검증 장치를 수정해 재발을 막는다. 구성 요소는 작업 전에 방향을 정하는 **guides**와 작업 후에 결과를 확인하는 **sensors**로 구분하며,[^harness-engineering] 강의에서는 에이전트가 할 수 있는 일을 뜻하는 capabilities를 추가한다.[^lecture-five-stages]
+모델을 둘러싼 도구, 규칙, 검증 장치를 설계하는 방법이다. 에이전트가 실수하면 규칙이나 검증 장치를 수정해 재발을 막는다. 구성 요소는 작업 전에 방향을 정하는 **guides**와 작업 후에 결과를 확인하는 **sensors**로 구분한다.[^harness-engineering] 강의에서는 에이전트가 할 수 있는 일을 뜻하는 capabilities를 추가한다.[^lecture-five-stages]
 
 | **구성 요소** |   **구분**   | **역할**                                   |
 | :-----------: | :----------: | :----------------------------------------- |
@@ -159,15 +159,15 @@ CLAUDE.md는 모델이 참고하는 컨텍스트이므로 준수가 강제되지
 |   검증    | 통과와 실패를 구분한다. | 테스트나 린트처럼 종료 코드가 있는 커맨드를 쓴다. |
 | 정지 규칙 | 반복을 끝낸다.          | 완료 조건과 사람을 호출할 조건을 모두 정한다.     |
 
-최대 반복 횟수는 무한 반복을 막는 안전장치이며 완료 조건을 대신하지 못한다.
+정지 규칙에는 최대 반복 횟수도 둔다. 이는 무한 반복을 막는 안전장치이며 완료 조건을 대신하지 못한다.
 
-Ralph는 검증과 정지 신호가 없는 단순 반복문이다.
+Ralph의 기본 형태는 검증과 정지 신호가 없는 다음 반복문이다.
 
 ```bash
 while :; do cat PROMPT.md | claude -p --dangerously-skip-permissions; done
 ```
 
-네 가지 부품은 `PROMPT.md`, `verify.sh`, `loop.sh`로 나누어 연결한다. `PROMPT.md`는 작업 지시와 상태 파일을 겸한다.
+검증과 정지 규칙을 추가한 구성은 `PROMPT.md`, `verify.sh`, `loop.sh`로 나눈다. `PROMPT.md`는 작업 지시와 상태 파일을 겸한다.
 
 ```markdown
 # 미션
@@ -292,7 +292,7 @@ Windows에서 `claude` 커맨드를 찾지 못하면 사용자 환경 변수 `Pa
 |   Ask    | 실행 전 승인을 받는다. | `Bash(git push *)`     |
 |   Deny   | 실행을 차단한다.       | `Bash(gh pr create *)` |
 
-규칙은 현재 프로젝트의 개인 설정, 팀과 공유하는 프로젝트 설정, 모든 프로젝트에 적용하는 사용자 설정 중에서 저장 위치를 선택한다.
+각 규칙은 현재 프로젝트의 개인 설정, 팀과 공유하는 프로젝트 설정, 모든 프로젝트에 적용하는 사용자 설정 중 한 곳에 저장한다.
 
 ### 기본 커맨드
 
@@ -327,7 +327,7 @@ Windows에서 `claude` 커맨드를 찾지 못하면 사용자 환경 변수 `Pa
 | `/btw <질문>` | 대화 기록에 추가하지 않고 별도 질문을 한다.  |
 |   `/usage`    | 사용량을 확인한다.                           |
 
-같은 작업을 이어가면 `/compact`, 주제가 바뀌거나 검증을 시작하면 `/clear`를 사용한다.[^claude-code-commands] `/rewind`는 Bash로만 변경한 파일을 복구하지 못하므로 Git과 함께 사용한다.
+같은 작업을 이어갈 때는 `/compact`를 사용한다. 주제가 바뀌거나 검증을 시작할 때는 `/clear`를 사용한다.[^claude-code-commands] `/rewind`는 Bash로만 변경한 파일을 복구하지 못하므로 Git과 함께 사용한다.
 
 ### 하네스 구성
 
@@ -414,7 +414,7 @@ model: sonnet
 
 input=$(cat)  # 훅 입력은 stdin으로 들어옴
 if echo "$input" | grep -qE 'git (reset --hard|push --force)'; then
-  echo "이 명령은 하네스에서 차단됩니다." >&2
+  echo "이 커맨드는 하네스에서 차단됩니다." >&2
   exit 2  # 차단
 fi
 exit 0  # 통과
@@ -428,16 +428,16 @@ exit 0  # 통과
     "PreToolUse": [
       {
         "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": ".claude/hooks/guard.sh" }]
+        "hooks": [{ "type": "command", "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/guard.sh" }]
       }
     ]
   }
 }
 ```
 
-`Stop` 훅은 응답이 끝날 때마다 실행되므로 재작업 지시가 무한 반복되지 않게 작성한다.
+응답 종료 시점의 검사는 `Stop` 훅에 등록한다. 이 훅은 응답이 끝날 때마다 실행되므로 재작업 지시가 무한 반복되지 않게 작성한다.
 
-MCP의 스코프는 현재 프로젝트에서 혼자 쓰는 `local`(기본값), `.mcp.json`으로 팀과 공유하는 `project`, 모든 프로젝트에 적용하는 `user`로 구분한다.[^claude-code-mcp]
+MCP 서버를 등록할 때는 적용 범위인 스코프를 정한다. 스코프는 현재 프로젝트에서 혼자 쓰는 `local`(기본값), `.mcp.json`으로 팀과 공유하는 `project`, 모든 프로젝트에 적용하는 `user`로 구분한다.[^claude-code-mcp]
 
 ```bash
 # 원격 서버 등록
@@ -462,6 +462,8 @@ claude mcp remove playwright
 | `/schedule` | 예약 시각, API, GitHub 이벤트 | 클라우드        |
 |  `/batch`   | 계획 승인 후 병렬 실행        | 작업별 worktree |
 
+다음 예시는 순서대로 5분마다 배포 상태 확인, 테스트와 lint가 통과할 때까지 작업, 매일 오전 9시 코드 리뷰, `src/`의 Solid에서 React로의 이전을 지시한다.
+
 ```text
 /loop 5m check the deploy status
 /goal all tests in test/auth pass and the lint step is clean
@@ -472,13 +474,15 @@ claude mcp remove playwright
 - `/loop`의 최소 간격은 1분이고, `/schedule`의 최소 간격은 1시간이다.[^claude-code-scheduled-tasks]
 - `/goal`은 별도 모델이 대화에 나타난 결과로 완료 여부를 판정한다.
   조건은 테스트 출력처럼 대화에 표시되는 결과로 작성한다.[^claude-code-goal]
-- `/schedule`은 클라우드에서 승인 없이 실행되며, 기기를 꺼도 동작한다.[^claude-code-routines]
+- `/schedule`은 클라우드에서 기본적으로 auto 모드로 실행되며, 기기를 꺼도 동작한다.
+  ask 규칙에 해당하거나 차단이 반복되는 작업은 승인을 기다린다.[^claude-code-routines]
 
 승인을 생략하는 반복 작업은 컨테이너나 VM에서 실행한다. worktree는 파일과 브랜치만 분리하고 셸이 전역 자격 증명에 접근하는 것은 막지 못한다. 첫 루프는 되돌릴 수 있는 작업으로 시작한다.
 
 ### 독립 검증
 
 검증자가 작업 의도의 영향을 받지 않도록 결과물만 전달한다. `@` 멘션으로 서브에이전트를 부르면 현재 세션의 Claude가 전달할 프롬프트를 작성하므로 작업 의도가 섞일 수 있다. `--agent`로 새 세션을 시작하면 전달할 내용을 직접 정할 수 있다.[^claude-code-sub-agents]
+다음은 감독자(`invigilator`)가 변경분을 검토하고 평가자(`evaluator`)가 두 주장을 판정하는 순서이며, 두 정의 파일은 아래에 있다.
 
 ```bash
 # 작업 결과만 파일로 저장
@@ -508,7 +512,7 @@ model: opus
 1. 입력 검증이 빠진 곳
 2. 에러 처리가 없는 경로
 3. 이 저장소의 컨벤션을 벗어난 부분
-4. 테스트가 닿지 않는 분기
+4. 테스트가 실행하지 않는 분기
 
 지적할 때는 반드시 파일명과 줄 번호를 대세요. 못 대면 지적하지 마세요.
 ```

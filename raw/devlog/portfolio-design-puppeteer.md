@@ -32,7 +32,7 @@ Puppeteer는 DevTools Protocol로 Chrome을 제어하는 JavaScript 라이브러
 ## 요구사항
 
 - 웹 화면의 콘텐츠 컴포넌트를 재사용해 PDF를 생성한다.
-- 다운로드 속도가 고려되어야 한다.
+- 사용자가 PDF를 빠르게 내려받을 수 있어야 한다.
 - 시스템 테마와 관계없이 밝은 테마로 출력한다.
 - 한글, 이미지, 아이콘 폰트가 누락되지 않아야 한다.
 - 일반 방문자가 출력 전용 페이지에 직접 접근하지 못해야 한다.
@@ -45,16 +45,16 @@ Puppeteer는 DevTools Protocol로 Chrome을 제어하는 JavaScript 라이브러
 
 ## 데이터 흐름
 
-1. 배포 명령이 `next build`를 실행하고, 성공하면 생성 스크립트를 실행한다.
-2. 스크립트가 `.env.production`과 `.env`에서 환경변수를 읽는다.
-3. 3333 포트를 점유한 프로세스를 종료한다.
+1. 배포 커맨드가 `next build`를 실행하고, 성공하면 생성 스크립트를 실행한다.
+2. 스크립트가 `.env.local`, `.env.production`, `.env` 순서로 환경변수를 읽는다.
+3. 이전 서버의 콘텐츠로 PDF가 생성되지 않도록 3333 포트를 점유한 프로세스를 종료한다.
 4. 빌드 결과물로 서버를 실행하고, 응답할 때까지 1초 간격으로 최대 30회 확인한다.
 5. 브라우저를 열고 접근 토큰 헤더를 지정한 뒤, JavaScript를 끈 상태로 출력 전용 페이지에 이동한다.
 6. 인쇄 매체와 밝은 테마를 적용한다.
 7. 한글 폰트를 Base64로 주입하고 폰트 준비를 기다린다.
 8. PDF에서 열리지 않는 링크를 정리한다.
 9. `public/files/portfolio.pdf`로 저장한 뒤 브라우저와 서버를 종료한다.
-   배포 명령의 마지막 단계인 `vercel`이 이 파일을 정적 파일로 함께 배포한다.
+   배포 커맨드의 마지막 단계인 `vercel`이 이 파일을 정적 파일로 함께 배포한다.
 
 ## 설계 흐름
 
@@ -64,7 +64,7 @@ Puppeteer는 DevTools Protocol로 Chrome을 제어하는 JavaScript 라이브러
 | 출력 전용 페이지 | 요청 헤더를 검사하고 소개, 경력, 프로젝트, 교육, 저장소 섹션을 배치한다.                           |
 | 문서 모드 스타일 | `data-portfolio-document` 속성과 `document` 속성으로 웹 화면의 장식과 레이아웃을 PDF용으로 바꾼다. |
 | 인쇄 스타일      | `@media print`에서 여백, 페이지 나눔, 색상 변수를 지정한다.                                        |
-| 배포 명령        | `build`, `pdf`, `search`, `remove-dev-files`, `vercel`을 `&&`로 연결해 순서대로 실행한다.           |
+| 배포 커맨드      | `build`, `pdf`, `search`, `remove-dev-files`, `vercel`을 `&&`로 연결해 순서대로 실행한다.           |
 
 생성 스크립트는 빌드 결과물을 로컬 3333 포트에서 실행하고, Puppeteer가 이 서버의 출력 전용 페이지를 연다.
 출력 전용 페이지는 웹 화면의 섹션 컴포넌트를 그대로 재사용한다.
@@ -72,11 +72,13 @@ PDF에 맞지 않는 요소는 문서 모드 속성과 CSS로 바꾼다.
 
 ### 배포 전 스크립트 생성
 
-PDF는 빌드를 마친 뒤 배포 명령 안에서 한 번 생성하고, 결과 파일을 정적 파일로 배포한다.
+PDF는 빌드를 마친 뒤 배포 커맨드 안에서 한 번 생성하고, 결과 파일을 정적 파일로 배포한다.
 초기 구현은 다운로드 요청마다 Vercel 서버리스 함수에서 Chromium을 실행해 PDF를 생성했다.
 Vercel 안내에 따르면 `puppeteer`가 내려받는 Chrome은 약 280 MB로 함수 번들 한도를 넘는다.
 그래서 초기 구현은 Chromium 압축 파일을 요청 처리 중에 내려받았고, 다운로드가 15초 이상 걸렸다.
 현재 방식은 이 비용을 배포 시점에 한 번만 지불하고, 사용자는 완성된 정적 파일만 내려받는다.
+
+배포 순서는 다음 `scripts`로 구성하며, `:dev`가 붙은 항목은 개발용이다.
 
 ```json
 {
@@ -119,10 +121,11 @@ try {
 } catch {}
 
 // 빌드 결과물을 서버로 실행하고 응답할 때까지 1초 간격으로 최대 30회 확인한다.
-const server = spawn("pnpm", ["start", "-p", PORT], {
-  shell: true,
-  stdio: "pipe",
-});
+const server = spawn(
+  process.execPath,
+  ["node_modules/next/dist/bin/next", "start", "-p", PORT],
+  { stdio: "inherit" },
+);
 for (let i = 0; i < 30; i++) {
   try {
     await fetch(URL);
@@ -155,8 +158,7 @@ export default async function Portfolio() {
 
   return (
     <main className={styles.printPage} data-portfolio-document>
-      <Main scroller={false} document />
-      <SubComponents />
+      <PortfolioDocument />
     </main>
   );
 }
@@ -169,7 +171,7 @@ await page.setExtraHTTPHeaders({
 ```
 
 `headers()`는 요청 정보를 읽으므로 이 페이지는 요청 시점에 렌더링되고, 매번 토큰을 검사한다.
-토큰 환경변수가 비어 있으면 모든 요청이 404가 되어, PDF에 404 화면이 저장된다.
+토큰 환경변수가 비어 있으면 모든 요청이 404가 되며, 생성 스크립트는 오류로 중단되어 PDF를 저장하지 않는다.
 
 ### JavaScript 비활성화와 networkidle2 대기
 
@@ -186,6 +188,8 @@ const response = await page.goto(URL + pagePath, {
   timeout: 120_000,
 });
 console.log("PDF Status:", response.status());
+// 오류 화면이 PDF로 저장되는 상황 방지
+if (!response.ok()) throw new Error(`Invalid response: ${pagePath}`);
 ```
 
 ### 인쇄 매체 에뮬레이션과 문서 모드 스타일
@@ -242,8 +246,8 @@ await page.evaluate(() => document.fonts.ready);
 ### 링크 후처리
 
 PDF에서 열리지 않는 링크는 저장 직전에 DOM을 수정해 정리한다.
-`mailto:` 링크는 `href`를 제거하고, 이미지 링크는 상대 경로 앞에 사이트 주소를 붙인다.
-이미지 링크는 `/api`로 시작하는 상대 경로이므로, PDF에서는 사이트 주소가 없으면 대상을 찾지 못한다.
+`mailto:` 링크는 `href`를 제거한다.
+이미지 링크는 `/images`로 시작하는 상대 경로라 PDF에서 대상을 찾지 못하므로, 앞에 사이트 주소를 붙인다.
 이 처리는 렌더링된 DOM에만 적용되며, 웹 화면의 컴포넌트 코드는 그대로 유지한다.
 
 ```js
