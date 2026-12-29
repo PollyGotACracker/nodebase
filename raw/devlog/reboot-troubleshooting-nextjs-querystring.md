@@ -80,7 +80,7 @@ window.history.replaceState(null, "", `?${newParams.toString()}`);
 그러나 코드를 바꾸고 나서 2가지 이슈가 발생하였다.
 
 1. 리렌더링 누락 이슈: 쿼리스트링을 가져올 때 팀원 A는 커스텀 훅의 `get` (`useSearchParams`),  
-   팀원 B는 prefetch 를 위해 서버 컴포넌트에서 `searchParams` prop 을 사용했다.  
+   팀원 B는 prefetch를 위해 서버 컴포넌트에서 `searchParams` prop 을 사용했다.  
    팀원 A의 페이지에서는 문제가 없었지만 팀원 B의 페이지에서 브라우저 주소만 변경되고 리렌더링되지 않았다.
 2. 값 불일치 이슈: 간헐적으로 쿼리스트링과 API 요청 시 Request 값이 일치하지 않는 경우가 생겼다.
 
@@ -105,7 +105,7 @@ window.history.replaceState(null, "", `?${newParams.toString()}`);
 - 기존: `router.replace` + 메모이제이션 의존성 + `searchParams.toString()` 사용
 - 리렌더링 누락 이슈: `searchParams` 부모→자식 전달 제거 → 자식에서 `useSearchParams` 사용
 - 값 불일치 이슈:
-  1. `set` 의 의존성에서 `router` 제거 → `[]`로 변경
+  1. `set`의 의존성에서 `router` 제거 → `[]`로 변경
   2. `searchParams.toString()` → `window.location.search`로 변경
 - 속도 저하 이슈: `router.replace` → `window.history.replaceState`로 변경
 
@@ -146,9 +146,9 @@ export function useQueryParams() {
 ```
 
 - 팀원 B의 페이지에서  
-   `searchParams`는 prefetch 할 때만 사용하도록 기존 부모→자식 컴포넌트 전달을 제거하고,  
-   `useSearchParams` 를 자식에서 사용하도록 구조를 변경하였다.
-- `set` 의 메모이제이션 의존성을 빈 배열로 변경하였다.  
+   `searchParams`는 prefetch할 때만 사용하도록 기존 부모→자식 컴포넌트 전달을 제거하고,  
+   `useSearchParams`를 자식에서 사용하도록 구조를 변경하였다.
+- `set`의 메모이제이션 의존성을 빈 배열로 변경하였다.  
    그러나 의존성을 비우면서 함수 내부에서 참조하는 `useSearchParams` 반환값 `searchParams`가 마운트 시점 값으로 고정되는 문제가 발생하였다.  
    따라서 `searchParams.toString()` 대신 `window.location.search`를 사용하여 호출 시점의 실제 URL을 직접 읽도록 변경하였다.
 
