@@ -3,7 +3,7 @@ title: 저장소 원칙
 description: "nodebase 저장소 에이전트에 적용되는 저장소 전체 지침을 정의한다. 저장소 문서를 읽거나 수정하기 전에 참고한다."
 type: instruction
 created: 2026-10-09
-modified: 2026-12-29
+modified: 2027-01-02
 ---
 
 # 저장소 원칙
@@ -14,7 +14,7 @@ modified: 2026-12-29
 - 이 저장소는 문장 및 문서 작성 지침이나 스킬이 이미 있는 것으로 가정하고 운영된다.  
   만약 문장 및 문서 작성 지침이 적용되어 있지 않은 경우, 아래의 두 문서를 전부 읽고 확인한 내용에 따라 작업해야 한다.
   - [문장 규칙](https://github.com/PollyGotACracker/nestlab/blob/master/AGENTS.global.md#%EB%AC%B8%EC%9E%A5-%EA%B7%9C%EC%B9%99)
-  - [문서 작업 규칙(스킬)](https://github.com/PollyGotACracker/nestlab/blob/master/shared/skills/nestlab-implement-doc/SKILL.md)
+  - [문서 작업 규칙(스킬)](https://github.com/PollyGotACracker/nestlab/blob/master/.agents-shared/skills/nestlab-implement-doc/SKILL.md)
 - 작업과 연관된 모든 지침과 스킬을 읽은 후, 작업과 연관된 파일을 전부 확인한 뒤 작업한다.
 - 이 저장소는 Obsidian, Quartz 도구를 사용한다.
 - 지침은 Google Open Knowledge Format(OKF) v0.2를 기반으로 하며 일부 규칙은 필요에 맞게 변경 또는 재구성되었다.
